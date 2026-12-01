@@ -298,7 +298,25 @@ either of these shortcodes in conjunction with this render hook.
     {{- $skip := $p.Params.skip_fragment_validation }}
 
     {{- /* 1. Hugo-managed heading and {#id} block IDs. */}}
-    {{- if $p.Fragments.Identifiers.Contains $fragment }}
+    {{- /* A link to the page that is rendering (a same-page anchor, or a
+           relref to a page that this site doesn't render, which resolves to a
+           bare "#fragment") is checked against the Markdown source.
+           .Fragments of the rendering page deadlocks when the link is in a
+           RenderString or markdownify call of a shortcode: the page waits for
+           its own content. */}}
+    {{- if eq $p.String $contentPath }}
+      {{- $ids := slice }}
+      {{- range findRE `(?m)^#{1,6}[ \t]+.*$` $p.RawContent }}
+        {{- with findRESubmatch `\{#([^}\s]+)\}\s*$` . }}
+          {{- $ids = $ids | append (index . 0 1) }}
+        {{- else }}
+          {{- $ids = $ids | append (anchorize (replaceRE `^#+[ \t]+` "" .)) }}
+        {{- end }}
+      {{- end }}
+      {{- if in $ids $fragment }}
+        {{- $found = true }}
+      {{- end }}
+    {{- else if $p.Fragments.Identifiers.Contains $fragment }}
       {{- $found = true }}
       {{- if gt ($p.Fragments.Identifiers.Count $fragment) 1 }}
         {{- $duplicate = true }}
