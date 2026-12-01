@@ -59,8 +59,13 @@
     --axo-nav-section: #ff6500;
     --axo-nav-title: #141d62; // mega group titles, and the dark column's fill
     --axo-nav-panel-link: #0f1425; // both panel kinds paint their links this navy
-    --axo-nav-desc: #657780; // the 12px blurbs
+    // The 12px blurbs: v4's `.v2-text-color-alternate-2`, the brand slate-gray.
+    // v3's measured rgb(101, 119, 128) was a different grey.
+    --axo-nav-desc: #71838c;
     --axo-nav-row-hover: #f3f4f7; // the small panels highlight the row, not the word
+    // The mega panel's tinted column (v4's `.v2-background-color-secondary`).
+    // The same #f3f4f7 as the row hover, and a different job.
+    --axo-nav-tint: #f3f4f7;
     // Live: `rgba(0, 0, 0, 0.15) 0px 80px 80px 0px` on both panel kinds. None of
     // the extracted --axo-shadow-* tokens is this; those were sampled off page
     // content.
@@ -68,9 +73,8 @@
 }
 
 // The two colours that are the brand's rather than the page's, and therefore do
-// not switch with the theme: the blue the mega panel's third column is filled
-// with (everything printed on it goes white through --axo-nav-on-dark instead),
-// and the ink on the orange CTA, which sits on the same orange in both themes.
+// not switch with the theme: the brand blue (v3 filled the mega panel's dark
+// column with it; v4's column is a tint, see --axo-nav-tint), and the ink on the orange CTA, which sits on the same orange in both themes.
 .td-navbar {
     --axo-nav-brand-blue: #141d62;
     --axo-nav-on-brand: #0f1425;
@@ -563,137 +567,162 @@ html[data-axo-wide] {
     // bar's padding box reproduce both widths with no script, and no 100vw means
     // no half-a-scrollbar drift.
     //
-    // 74.5px is the item's bottom edge measured from the bar's top: 32 of bar
-    // padding, 5.5 centring the 37px item in the 48px content box, 37 of item.
-    // The same edge `inset-block-start: 100%` gives the small panels.
+    // 60.5px is the toggle's bottom edge measured from the bar's top. v4's
+    // `.v4-navbar_mega-dropdown-list.w--open` starts there and spends its first
+    // 1.5rem as transparent `padding-top`, so the white panel lands on the bar's
+    // bottom edge — 112.5 at 1440 and 1280 (v3's sat 10px higher) — and the
+    // pointer crossing the gap never leaves the menu item, which is what keeps
+    // the hover-close timer in assets/js/axo-navbar.js from firing. So the fill
+    // is the inner box's. The shadow stays on the panel, as live keeps it on
+    // the list: a box-shadow never paints inside its own box, so the strip
+    // stays clear, and on the inner box the panel's `overflow-y` clipped it.
     .td-navbar .axo-nav-item:has(> .axo-nav-panel--mega) {
         position: static;
     }
 
     .td-navbar .axo-nav--bar .axo-nav-panel--mega {
-        inset-block-start: 74.5px;
+        inset-block-start: 60.5px;
         inset-inline: unquote("calc(max(#{$axo-nav-gutter}, (100% - #{$axo-grid}) / 2) - 1rem)");
         width: auto;
-        padding: 0;
+        padding: 1.5rem 0 0;
     }
 
-    // TWO TRACKS, NOT THREE COLUMNS. This block used to say "three columns
-    // because both mega panels carry exactly three groups" and place the dark
-    // fill on `:last-child`. That held while a panel was a flat list of three
-    // groups; marketing rebuilt Products in September around five named
-    // components and it now carries seven, four of them stacked in the first
-    // column, so a group is no longer a column and `:nth-child` no longer finds
-    // one. The data states the layout instead — `column` and `sub` per group,
-    // read off live's own DOM — and this block reproduces live's boxes:
-    //
-    //   .v3-navbar_mega-dropdown-content.is-solutions   3fr 1fr, gap 0
-    //     .v3-navbar_mega-dropdown-col-right            1fr max-content 1fr,
-    //                                                   gap 2rem, padding 2.5rem
-    //       .v3-navbar_mega-dropdown-col                sections, divider between
-    //         .v3-navbar_mega-dropdown-item-wrapper     gap 1rem, padding 1rem 0
-    //     .v3-navbar_mega-dropdown-col.is-solutions-highlight   padding 2.5rem
-    //
-    // 3fr/1fr is the same 25% the old rule measured — 328/1312 at 1440, 308/1232
-    // at 1280 — but the white side is now one box that holds any number of
-    // columns, which is what Products needs and Solutions still gets right with
-    // one group per column.
-    .td-navbar .axo-nav--bar .axo-nav-panel--mega .axo-nav-panel-inner {
-        display: grid;
-        grid-template-columns: 3fr 1fr;
+    // `.axo-nav-panel` twice for weight: the dark theme's panel fill further
+    // down is (0,3,0) and later in the file.
+    .td-navbar .axo-nav--bar .axo-nav-panel.axo-nav-panel--mega {
+        background-color: transparent;
     }
 
+    .td-navbar .axo-nav--bar .axo-nav-panel--mega > .axo-nav-panel-inner {
+        background-color: var(--axo-nav-surface);
+    }
+
+    // ONE ROW OF COLUMNS (v4, December 2026). Marketing rebuilt the bar on
+    // `v4-*` classes: the white side is no longer one padded box beside a dark
+    // `1fr` track. Every column, the tinted one included, is a track of one grid,
+    // each with its own padding, and the tinted column moves — first in Products
+    // and Resources, last in Solutions — so the template renders the columns in
+    // data order and this block only sizes them:
+    //
+    //   .v4-navbar_mega-dropdown-content            1fr 1fr (Webflow's default)
+    //     .is-products    minmax(36rem,2fr) minmax(12rem,1fr) | minmax(12rem,1fr)
+    //     .is-resources   1fr 1fr | 2fr
+    //   .v4-navbar_mega-dropdown-col                padding 3rem 1.75rem
+    //   .v4-navbar_mega-dropdown-divider-vertical   1px, `max-content` track,
+    //                                               3rem short at each end
+    //
+    // `|` is the vertical rule, which live draws only between two white columns.
+    // Here it is a pseudo-element rather than a track, so it costs the fr
+    // columns nothing: 1px against live's, split three ways.
     .td-navbar .axo-nav--bar .axo-nav-panel--mega .axo-nav-group {
         margin: 0;
     }
 
-    // Live does not spend 40+40 between the two white columns: they share one
-    // 40px-padded box and are separated by 32 | 1px | 32, so their content runs
-    // 104..523.5 and 588.5..1008 at 1440. The rule is a border rather than the
-    // `max-content` track live gives it, which puts 32 on each side of it and
-    // lands the columns on 104..524 and 589..1008.
     .td-navbar .axo-nav--bar .axo-nav-panel--mega .axo-nav-cols {
         display: grid;
         grid-auto-flow: column;
         grid-auto-columns: 1fr;
-        padding: 2.5rem;
     }
 
-    // The 32 before the rule is the left column's padding, not the right one's
-    // margin: with all 65 inside the right column's `1fr`, Solutions rendered
-    // 452 | 387 against live's 419.5 | 419.5, and the rule sat 32.5px right.
-    .td-navbar .axo-nav--bar .axo-nav-panel--mega .axo-nav-col:has(+ .axo-nav-col) {
-        padding-inline-end: 2rem;
+    .td-navbar .axo-nav--bar .axo-nav-panel--mega .axo-nav-cols--products {
+        grid-template-columns: minmax(36rem, 2fr) minmax(12rem, 1fr) minmax(12rem, 1fr);
     }
 
+    .td-navbar .axo-nav--bar .axo-nav-panel--mega .axo-nav-cols--resources {
+        grid-template-columns: 1fr 1fr 2fr;
+    }
+
+    // `min-width: 0` is live's own (`.v4-navbar_mega-dropdown-col`). The v3 note
+    // that warned against it is moot: the product columns are no longer held at
+    // their min-content, the `minmax(36rem, …)` track holds them instead.
     // `margin-block-start: 0` against the 1rem that stacks columns outside the
-    // mega panel, which dropped the right-hand column 16px below the left.
-    .td-navbar .axo-nav--bar .axo-nav-panel--mega .axo-nav-col + .axo-nav-col {
+    // mega panel.
+    .td-navbar .axo-nav--bar .axo-nav-panel--mega .axo-nav-col {
+        position: relative;
+        min-width: 0;
         margin-block-start: 0;
-        padding-inline-start: 2rem;
+        padding: 3rem 1.75rem;
+    }
+
+    .td-navbar .axo-nav--bar .axo-nav-panel--mega .axo-nav-col:not(.axo-nav-col--highlight) + .axo-nav-col:not(.axo-nav-col--highlight)::before {
+        content: "";
+        position: absolute;
+        inset-block: 3rem;
+        inset-inline-start: 0;
         border-inline-start: 1px solid var(--axo-nav-rule);
     }
 
-    // Sections of one column, separated by `divider-horizontal` with live's
-    // 1rem above and below it (`.item-wrapper`'s own `padding: 1rem 0`).
+    // Sections of one column: live's `spacer-small` (16px) between them, and a
+    // `divider-horizontal` with 16 on each side only above a section that opens
+    // with a heading card (Webinars › Whitepapers). The product grid under
+    // Axoflow Platform and the Podcast blurb under Blog get the 16 and no rule.
     .td-navbar .axo-nav--bar .axo-nav-panel--mega .axo-nav-col > * + * {
         margin-block-start: 1rem;
+    }
+
+    .td-navbar .axo-nav--bar .axo-nav-panel--mega .axo-nav-col > * + .axo-nav-group:has(> .axo-nav-icon--lg) {
         padding-block-start: 1rem;
         border-block-start: 1px solid var(--axo-nav-rule);
     }
 
-    // The product columns side by side. Live's gap has the vertical rule in the
-    // middle of it, so the border takes half of it on each side: 16 | 1px | 16,
-    // 33 at 1440 and 1280 (October 2026). Marketing tightened
-    // `.v3-navbar_mega-dropdown-item-wrapper` from 2.5rem to 1rem when Detection
-    // made it three columns; at 2.5rem a column is ~42px too narrow here and
-    // `AxoConsole`'s chevron wraps to its own line.
+    // The product grid: `.v4-navbar_mega-dropdown-item-wrapper`, three equal
+    // columns, gap 1.25rem across and 1.5rem down, no rules between. Live fills
+    // one grid row by row; here each sub-column stacks its own heading and rows,
+    // which lands on the same boxes while every row is the same height. Live's
+    // one empty cell (under AxoDetect) is the exception: AxoSyslog CV moves up a
+    // row here.
+    //
+    // A subgrid, not three independent stacks: live's rows line up across the
+    // sub-columns, so a blurb that wraps to three lines in one column makes that
+    // whole row taller (128.5 against 105.5 at 1280). Each sub-column spans the
+    // heading row plus the longest list (`--axo-nav-subrows`, from the
+    // template), and its list items are the grid's cells. `1fr`, not
+    // `minmax(0, 1fr)`: live's tracks are held at their min-content, which is
+    // why they come out 176/162/182 at 1280 rather than three equal ones.
     .td-navbar .axo-nav--bar .axo-nav-panel--mega .axo-nav-subcols {
-        display: flex;
-        align-items: stretch;
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        column-gap: 1.25rem;
+        row-gap: 1.5rem;
     }
 
-    // No `min-width: 0` here, deliberately. Live's two white columns are
-    // `1fr max-content 1fr`, but they do not render equal: `1fr` is
-    // `minmax(auto, 1fr)`, so the product column is held at the min-content of
-    // its three sub-columns — 543px against Integrations' 338 at 1440. A
-    // `min-width: 0` waives that minimum, which split the white area 475/405
-    // here and left each product name too narrow for its own chevron.
     .td-navbar .axo-nav--bar .axo-nav-panel--mega .axo-nav-subcol {
-        flex: 1 1 auto;
+        display: grid;
+        grid-row: span var(--axo-nav-subrows, 4);
+        grid-template-rows: subgrid;
+        align-content: start;
     }
 
+    .td-navbar .axo-nav--bar .axo-nav-panel--mega .axo-nav-subcol > .axo-nav-links {
+        display: contents;
+    }
+
+    // `margin-block-start: 0` because a sub-column is still an `.axo-nav-group`,
+    // and the 1rem that stacks groups would otherwise drop the right-hand ones a
+    // line below the left.
     .td-navbar .axo-nav--bar .axo-nav-panel--mega .axo-nav-subcol + .axo-nav-subcol {
-        // `margin-block-start: 0` because a sub-column is still an
-        // `.axo-nav-group`, and the 1rem that stacks groups would otherwise drop
-        // the right-hand column a line below the left one.
         margin-block-start: 0;
-        margin-inline-start: 1rem;
-        padding-inline-start: 1rem;
-        border-inline-start: 1px solid var(--axo-nav-rule);
     }
 
-    // A sub-column heading is not a card title: live gives `Pipeline`, `Storage`
-    // and `Detection` `.text-size-small` + `.text-weight-medium` — 14px/1.8 —
-    // against the 22px the group cards carry, and paints them the section
-    // orange, not the blurbs' grey. Live's wrapper computes 400/21px; the text
-    // is in a child and renders 25.2 tall, so read the child, not the wrapper.
-    // 16 under it: live's sub-column is 260.1 tall at 1440, and 8 left it 7
-    // short and `AxoSyslog commercial version` 9 too high.
+    // A sub-column heading is not a card title: live's `Pipeline`, `Storage` and
+    // `Detection` are `.text-size-small` + `.text-weight-medium` +
+    // `.text-style-allcaps` in `.v2-text-color-primary` — 14px/1.8/500,
+    // uppercase, ink. (v3 painted them orange.) 24 under it: the grid's row gap.
     .td-navbar .axo-nav--bar .axo-nav-panel--mega .axo-nav-subcol > .axo-nav-group-title {
-        margin-block-end: 1rem;
-        color: var(--axo-nav-on-dark, var(--axo-nav-section));
+        margin-block-end: 0;
+        color: var(--axo-nav-panel-link);
         font-size: 0.875rem;
         line-height: 1.8;
+        text-transform: uppercase;
     }
 
-    // The dark column: live's `.is-solutions-highlight`, a #141d62 fill that
-    // runs the panel's full height and bleeds to its right edge.
+    // The tinted column: `.v2-background-color-secondary`, #f3f4f7, running the
+    // panel's full height. v3's was a #141d62 fill with everything on it white;
+    // v4's is a tint with the same ink as the white columns, so it no longer
+    // sets `--axo-nav-on-dark`.
     .td-navbar .axo-nav--bar .axo-nav-panel--mega .axo-nav-col--highlight {
-        padding: 2.5rem;
-        background-color: var(--axo-nav-brand-blue);
-        // Everything in the dark column is white on the live site: the 22px
-        // title, the 12px blurb and the 14px links alike.
-        --axo-nav-on-dark: #fff;
+        background-color: var(--axo-nav-tint);
     }
 }
 
@@ -727,10 +756,9 @@ html[data-axo-wide] {
     margin: 0;
 }
 
-// `--axo-nav-on-dark` is set on the mega panel's navy column and nowhere else,
-// so every colour inside a panel reads through it: white in that column, the
-// measured navy everywhere else. One variable rather than a second copy of each
-// rule scoped to `:last-child`.
+// Every colour inside a panel reads through `--axo-nav-on-dark`, which v3's navy
+// column set to white. v4's tinted column keeps the normal ink, so nothing sets
+// it now and the fallback always applies; the hook stays for a dark column.
 .td-navbar .axo-nav-group a {
     color: var(--axo-nav-on-dark, var(--axo-nav-panel-link));
     font-size: 0.875rem;
@@ -780,6 +808,12 @@ html[data-axo-wide] {
 // links keep the layout they had.
 .td-navbar .axo-nav-link-body {
     display: contents;
+}
+
+// A product name as v4 sets it: `Axo` in the link's ink, the rest in
+// `.v2-text-color-tertiary` (the brand orange), `CV` superscript inside it.
+.td-navbar .axo-nav-wordmark {
+    color: var(--axo-nav-section);
 }
 
 @include media-breakpoint-up(md) {
@@ -911,20 +945,13 @@ html[data-axo-wide] {
         // container the sub-columns do not use.
 
         // ---- the Products cards ---------------------------------------------
-        // DEAD AGAINST THE CURRENT DATA, and kept deliberately: marketing
-        // dropped the 32px icons from the product rows in September, so no link
-        // in nav-menu.yaml carries `icon` any more and nothing matches
-        // `li.axo-nav-card`. The rules cost nothing, purgecss keeps them
-        // because the class is still in navbar-group.html, and they are what a
-        // link with an icon should look like if one comes back.
-        // Live gives the Axoflow Platform column a different row: a 32px icon,
-        // the 22px link beside it and a 12px blurb under that, 54.69px tall
-        // against the 21.2px of an ordinary mega link. It is the same link data
-        // with two extra fields, so the shape is data-driven — a link with an
-        // icon is a card — rather than a special case keyed on the column.
+        // v4's `.v4-navbar_mega-sublink`: a two-by-two grid, the 32px icon
+        // beside a 22px/1.45 name, the 12px blurb under the name, gaps 0.5rem
+        // across and 0.25rem down. No chevron. A link with an icon is a card,
+        // so the shape is data-driven rather than keyed on the column.
         li.axo-nav-card {
             display: flex;
-            gap: 0.75rem; // live's `_nested` row gap
+            gap: 0.5rem;
         }
 
         li.axo-nav-card .axo-nav-link-body {
@@ -932,27 +959,50 @@ html[data-axo-wide] {
             min-width: 0;
         }
 
+        // 400: `.v4-navbar_mega-sublink_name` states a size and no weight, so it
+        // inherits the body's. Confirm against measure.js.
         li.axo-nav-card a {
-            display: inline-flex;
-            gap: 0.25rem;
-            align-items: center;
+            display: inline-block;
             font-size: 1.375rem;
-            font-weight: 500;
+            font-weight: 400;
             line-height: 1.45;
         }
 
-        // Live's card stack is `gap: 24px` against the ordinary list's 16px, so
-        // the extra 8 is spent here rather than on a second list rule.
-        li.axo-nav-card + li.axo-nav-card {
-            margin-block-start: 0.5rem;
+        // The blurb keeps `.axo-nav-link-desc`'s 1.9 (22.8px): live's wraps to
+        // two lines in a 186px column, and at 1.5 each row came out 9.5px short.
+        li.axo-nav-card .axo-nav-link-desc {
+            margin-block-start: 0.25rem;
         }
 
-        // Live spends a further 16px inside the card column's wrapper, so its
-        // first card starts 40px below the blurb where an ordinary link list
-        // starts 24px below it. Padding, not margin: the blurb's own 24px bottom
-        // margin would collapse with it and swallow 16 of the 40.
-        ul:has(> li.axo-nav-card) {
-            padding-block-start: 1rem;
+        // Live's 20px chevron after a mega link is an inline-block on the
+        // baseline, which grows the 21px line to 25: rows on 41px centres with
+        // the 16px gap. `sub` (v3's alignment) kept them on 37.5.
+        // The link itself is `vertical-align: top` on live, which keeps a
+        // wrapped two-line link (`Support & Professional Services` at 1280) at
+        // 46px instead of growing both of its lines.
+        .axo-nav-links .axo-nav-link-body > .axo-nav-after {
+            vertical-align: baseline;
+        }
+
+        .axo-nav-links li > .axo-nav-link-body > a {
+            vertical-align: top;
+        }
+
+        // `is-one-line` on live (Webinars, Whitepapers): one line, ellipsis,
+        // the chevron centred beside it, so the row is the 21px line itself.
+        .axo-nav-links--one-line a {
+            display: flex;
+            align-items: center;
+            min-width: 0;
+        }
+
+        // 1.5 stated: a bare span in the bar otherwise lands on 25.92px from
+        // the navbar's own line-height and the row comes out 5px tall.
+        .axo-nav-links--one-line .axo-nav-label {
+            line-height: 1.5;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
     }
 }
@@ -1882,6 +1932,7 @@ html[data-axo-wide] {
         --axo-nav-panel-link: #c8cad3;
         --axo-nav-desc: #b4b7c1;
         --axo-nav-row-hover: #232942;
+        --axo-nav-tint: #232942;
     }
 
     [data-bs-theme="dark"] {

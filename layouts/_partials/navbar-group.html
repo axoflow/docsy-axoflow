@@ -38,13 +38,12 @@
   {{- end }}
   {{- with $group.description }}<p class="axo-nav-group-desc">{{ . }}</p>{{ end }}
   {{- with $group.links }}
-    <ul class="axo-nav-links">
+    <ul class="axo-nav-links{{ if $group.nowrap }} axo-nav-links--one-line{{ end }}">
       {{- range . }}
         {{- $card := ne (index . "icon") nil }}
-        {{- /* Live's described product rows (`_nested`) carry the 24px
-               `chevron-lg` too, icon or not; the 20px one left each Products
-               sub-column 4px narrower than live's. */}}
-        {{- $lg := or $card (ne (index . "description") nil) }}
+        {{- /* A described row without an icon keeps the 24px chevron; the
+               product cards (v4's `mega-sublink`) carry none at all. */}}
+        {{- $lg := ne (index . "description") nil }}
         <li{{ if $card }} class="axo-nav-card"{{ end }}>
           {{- if $card }}
             <span class="axo-nav-icon axo-nav-icon--sm">
@@ -55,15 +54,36 @@
                  that are just links keep their layout. */}}
           <div class="axo-nav-link-body">
             <a href="{{ partial "navbar-href.html" .href }}"
-              {{- if ne $host (urls.Parse .href).Host }} target="_blank" rel="noopener"{{ end }}>{{ .label }}
+              {{- if ne $host (urls.Parse .href).Host }} target="_blank" rel="noopener"{{ end }}>
+              {{- /* v4 sets a product name as the brand wordmark: `Axo` in ink,
+                     the rest orange, a trailing short word (`CV`) superscript. */}}
+              {{- if and $card (hasPrefix .label "Axo") -}}
+                {{- $rest := strings.TrimPrefix "Axo" .label -}}
+                {{- $words := split $rest " " -}}
+                Axo<span class="axo-nav-wordmark">{{ index $words 0 }}
+                {{- if gt (len $words) 1 }}<sup>{{ delimit (after 1 $words) " " }}</sup>{{ end }}</span>
+              {{- else if $group.nowrap -}}
+                <span class="axo-nav-label">{{ .label }}</span>
+              {{- else -}}
+                {{ .label }}
+              {{- end }}
               {{- /* `-}}`: a plain link is inline, so the newline would render
                      as a ~4px space; live's chevron starts where the text ends. */}}
-              {{- if $mega -}}
+              {{- if and $mega (not $card) (or $lg $group.nowrap) -}}
                 <span class="axo-nav-after{{ if $lg }} axo-nav-after--lg{{ end }}">
                   {{- partial "navbar-glyph.html" (dict "name" (cond $lg "afterTitle" "afterLink") "menu" $menu) -}}
                 </span>
               {{- end -}}
             </a>
+            {{- /* A plain mega link's chevron is the link's sibling, as on live:
+                   the link is `vertical-align: top` and the 20px chevron sits on
+                   the line's baseline, so the text stays at the top of a 25px
+                   row. Inside the link it dragged the text 4px down with it. */}}
+            {{- if and $mega (not $card) (not $lg) (not $group.nowrap) -}}
+              <span class="axo-nav-after">
+                {{- partial "navbar-glyph.html" (dict "name" "afterLink" "menu" $menu) -}}
+              </span>
+            {{- end }}
             {{- with index . "description" }}<p class="axo-nav-link-desc">{{ . }}</p>{{ end }}
           </div>
         </li>

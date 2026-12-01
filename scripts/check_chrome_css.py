@@ -69,11 +69,13 @@ DEFAULT_BASELINE = os.path.normpath(
 # 140KB of the whole marketing site; without this filter every unrelated publish
 # would read as chrome drift.
 CHROME_PREFIXES = (
-    "v3-navbar",     # the bar, both menus and the mega panels
+    "v4-navbar",     # the bar and its mega panels (v4 since the 2026-12 redesign)
+    "v3-navbar",     # the phone menu, which kept its v3 classes
     "v3-footer",     # the footer's three rows
     "v2-banner",     # the announcement strip
     "v2-button",     # the CTA beside the menu
-    "v3-dropdown-chevron",  # the glyphs the partials inline
+    "v4-dropdown-chevron",  # the glyphs the partials inline
+    "v3-dropdown-chevron",  # the phone menu's
 )
 
 # Declarations that carry no design information and change on every publish.

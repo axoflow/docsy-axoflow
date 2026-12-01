@@ -8,8 +8,11 @@ the phone drawer (``_partials/navbar-drawer.html``). So this script reads that
 data file, and it checks BOTH menus, because axoflow.com carries two
 navigations in one document and they disagree with each other:
 
-    bar     <nav class="v3-navbar_menu"> > .v3-navbar_desktop-contents
-    phone   <nav class="v3-navbar_menu"> > .v3-navbar_mobile-contents
+    bar     <nav class="v4-navbar_menu"> > .v4-navbar_desktop-contents
+    phone   <nav class="v4-navbar_menu"> > .v3-navbar_mobile-contents
+
+The bar moved to `v4-*` classes; the phone menu inside the same <nav> kept its
+`v3-*` ones, so both prefixes are live at once.
 
 The scrape reproduces the whole nav-menu.yaml schema, not just a list of URLs:
 group headings with their icon, description and (when the heading is a link) its
@@ -29,7 +32,8 @@ Output formats (``--format``):
     json   the same report, machine-readable
     yaml   the scraped menu in nav-menu.yaml's schema, ready to diff or merge
 
-With ``--write`` the data file is regenerated from the scrape. The merge is
+With ``--write`` the data file is regenerated from the scrape. Add
+``--replace`` after a redesign to write live as it is; otherwise the merge is
 additive: rows, groups and items that are in the data file but not on live are
 carried over (live's order wins where both have a row), so the deliberate
 non-live entries -- the ``Capabilities > Overview`` rows -- survive a refresh.
@@ -38,8 +42,9 @@ are preserved; comments INSIDE the item lists are not, so re-read the diff.
 
 Some shapes live draws have no place in the schema and are mapped rather than
 copied; each mapping is listed under "notes" in the report. Currently: the
-sub-columns inside a mega group (``Pipeline`` / ``Storage`` under Products)
-become groups of their own.
+product grid under Products (``Pipeline`` / ``Storage`` / ``Detection``) becomes
+one ``sub`` group per grid column, and the Blog column's post cards become plain
+title links.
 
 Exit status: 0 when both menus match live, 1 on drift, 2 on a runtime error --
 suitable for CI gating.
@@ -86,16 +91,16 @@ UTM_SUFFIX = "?utm_source=docs&utm_medium=menu"
 # Key order the generated YAML uses, per node type. Matches the hand-written
 # file so a regeneration diffs against it readably. `column` and `sub` are the
 # layout live states and the schema cannot infer -- see `mega_item`.
-ITEM_KEYS = ("kind", "label", "href", "mega", "groups")
-GROUP_KEYS = ("kind", "column", "sub", "links", "label", "description", "href",
-              "icon")
+ITEM_KEYS = ("kind", "label", "href", "mega", "layout", "groups")
+GROUP_KEYS = ("kind", "column", "sub", "nowrap", "links", "label", "description",
+              "href", "icon")
 LINK_KEYS = ("label", "href", "icon", "description")
 
 # Fields compared as wording and layout rather than as links. A change here is
 # marketing rewriting a blurb, renaming a heading, redrawing an icon or moving a
 # group to another column -- none of which shows up in a list of URLs.
-PROSE_ITEM_FIELDS = ("mega",)
-PROSE_GROUP_FIELDS = ("label", "description", "href", "column", "sub", "icon")
+PROSE_ITEM_FIELDS = ("mega", "layout")
+PROSE_GROUP_FIELDS = ("label", "description", "href", "column", "sub", "nowrap", "icon")
 PROSE_LINK_FIELDS = ("label", "description", "icon")
 
 
@@ -162,7 +167,8 @@ class Extractor:
     # -- entry point ------------------------------------------------------- #
 
     def extract(self):
-        nav = self.soup.find("nav", class_="v3-navbar_menu")
+        nav = (self.soup.find("nav", class_="v4-navbar_menu")
+               or self.soup.find("nav", class_="v3-navbar_menu"))
         if nav is None:
             return None
 
@@ -176,21 +182,25 @@ class Extractor:
         return menu
 
     def glyphs(self, nav):
-        """The three chevrons the partials inline, by the class live marks them with."""
+        """The three chevrons the partials inline, by where live puts them.
+
+        v4 dropped the `is-after-link-*` markers: every chevron is
+        `.v4-dropdown-chevron`, told apart by a size modifier (`is-medium` after
+        a link, `is-small` on a toggle, none after a heading).
+        """
         return {
-            "afterLink": self.icon(nav.select_one("div.is-after-link-sm")),
-            "afterTitle": self.icon(nav.select_one("div.is-after-link-lg")),
-            "toggle": self.icon(
-                nav.select_one(
-                    ".v3-navbar_mega-dropdown-toggle div.v3-dropdown-chevron-sm,"
-                    ".v3-navbar_dropdown-toggle div.v3-dropdown-chevron-sm"
-                )
-            ),
+            "afterLink": self.icon(nav.select_one(
+                ".v4-navbar_mega-dropdown_collection-item div.v4-dropdown-chevron.is-medium")),
+            "afterTitle": self.icon(nav.select_one(
+                "a.v4-navbar_mega-link div.v4-dropdown-chevron")),
+            "toggle": self.icon(nav.select_one(
+                ".v4-navbar_mega-dropdown-toggle div.v4-dropdown-chevron.is-small,"
+                ".v4-navbar_dropdown-toggle div.v4-dropdown-chevron.is-small")),
         }
 
     def cta(self):
         """Request Sandbox, from the button block beside the menu (not inside it)."""
-        buttons = self.soup.select_one("div.v3-navbar_menu-buttons")
+        buttons = self.soup.select_one("div.v4-navbar_menu-buttons")
         if buttons is None:
             return None
         for anchor in buttons.find_all("a"):
@@ -205,7 +215,7 @@ class Extractor:
 
     def tablet_login(self):
         """The Login the phone gets: live's second button, not a row in its list."""
-        buttons = self.soup.select_one("div.v3-navbar_menu-buttons .show-tablet")
+        buttons = self.soup.select_one("div.v4-navbar_menu-buttons .show-tablet")
         if buttons is None:
             return None
         anchor = buttons.find("a")
@@ -219,14 +229,14 @@ class Extractor:
     # -- the bar ----------------------------------------------------------- #
 
     def bar_items(self, nav):
-        contents = nav.select_one("div.v3-navbar_desktop-contents") or nav
+        contents = nav.select_one("div.v4-navbar_desktop-contents") or nav
         items = []
         for child in contents.find_all(recursive=False):
-            if has_class(child, "v3-navbar_mega-menu-dropdown"):
+            if has_class(child, "v4-navbar_mega-menu-dropdown"):
                 items.append(self.mega_item(child))
-            elif has_class(child, "v3-navbar_menu-dropdown"):
+            elif has_class(child, "v4-navbar_menu-dropdown"):
                 items.append(self.dropdown_item(child))
-            elif child.name == "a" and has_class(child, "v3-navbar_link"):
+            elif child.name == "a" and has_class(child, "v4-navbar_link"):
                 link = self.link(child)
                 if link:
                     items.append({
@@ -237,19 +247,20 @@ class Extractor:
         return [i for i in items if i]
 
     def mega_item(self, node):
-        """Solutions / Products: a panel of columns, each column a stack of groups.
+        """Solutions / Products / Resources: a panel of columns, each a stack of groups.
 
         `column` carries live's own column boundary onto every group, because
-        the panel's layout is not derivable from the group list: live draws two
-        white columns in a `3fr` block beside a dark `1fr` highlight
-        (`.v3-navbar_mega-dropdown-content.is-solutions`), and Products puts
-        four groups in the first column where Solutions puts one.
+        the panel's layout is not derivable from the group list. The dark
+        column is `highlight`, the white ones are numbered, and the groups stay
+        in DOM order: v4 puts the dark column first in Products and Resources
+        and last in Solutions, so its position is data, not a rule.
         """
-        label = clean_text(node.select_one("div.v3-navbar_mega-dropdown-toggle"))
+        label = clean_text(node.select_one("div.v4-navbar_mega-dropdown-toggle"))
         groups = []
         index = 0
-        for column in node.select("div.v3-navbar_mega-dropdown-col"):
-            highlight = has_class(column, "is-solutions-highlight")
+        for column in node.select("div.v4-navbar_mega-dropdown-col"):
+            # v4 marks the dark column with a utility class, not a modifier.
+            highlight = has_class(column, "v2-background-color-secondary")
             # A string, not a count: Hugo's `where` drops entries whose field
             # type does not match the value compared against, so a menu holding
             # both `1` and `highlight` loses one of the two in the template.
@@ -259,15 +270,25 @@ class Extractor:
             for group in self.mega_column(label, column):
                 group["column"] = key
                 groups.append(group)
-        return {"kind": "menu", "label": label, "mega": True, "groups": groups}
+        item = {"kind": "menu", "label": label, "mega": True, "groups": groups}
+        # The panel's grid tracks are per panel on live (`is-products`,
+        # `is-resources`) and not derivable from the columns, so the modifier
+        # is carried and the stylesheet keys the tracks on it. None is live's
+        # default two equal columns.
+        content = node.select_one("div.v4-navbar_mega-dropdown-content")
+        for cls in (content.get("class") or []) if content else []:
+            if cls.startswith("is-"):
+                item["layout"] = cls[3:]
+        return item
 
     def mega_column(self, item_label, column):
         """One mega column, in DOM (= visual) order.
 
         A column is a run of sections separated by `divider-horizontal`: a
         heading block (`item-top`) and the collection of links under it.
-        Products puts three of those in its first column, one of which is a
-        further pair of sub-columns -- see `mega_subcolumns`.
+        Products' dark column holds the product grid (`mega_subcolumns`);
+        Resources' Blog column holds CMS post cards and, under them, a blurb
+        with one more link (Podcast), which becomes an unlabelled group.
         """
         groups = []
 
@@ -277,18 +298,36 @@ class Extractor:
             return groups[-1]
 
         for child in column.find_all(recursive=False):
-            if has_class(child, "v3-navbar_mega-dropdown-item-top"):
+            if has_class(child, "v4-navbar_mega-dropdown-item-top"):
                 groups.append(self.mega_heading(child))
-            elif has_class(child, "v3-navbar_mega-dropdown_collection-wrapper"):
+            elif has_class(child, "v4-navbar_mega-dropdown_collection-wrapper"):
                 current()["links"].extend(self.mega_links(child))
-            elif has_class(child, "v3-navbar_mega-dropdown-item-wrapper"):
+                # Webinars and Whitepapers set their titles on one line with an
+                # ellipsis (`is-one-line`); without it a long title wraps and
+                # every row under it moves down.
+                if child.select_one("a.v4-navbar_mega-dropdown_link.is-one-line"):
+                    current()["nowrap"] = True
+            elif has_class(child, "v4-navbar_mega-dropdown-item-wrapper"):
                 groups.extend(self.mega_subcolumns(item_label, child))
+            elif has_class(child, "v2-cms-list_wrapper"):
+                current()["links"].extend(self.post_cards(item_label, child))
+            elif has_class(child, "text-size-tiny"):
+                groups.append({"kind": "links", "links": [],
+                               "description": clean_text(child) or None})
+            else:
+                current()["links"].extend(self.mega_links(child))
         return groups
 
     def mega_heading(self, top):
-        """The card at the top of a section: icon, title (sometimes a link), blurb."""
-        icon = self.icon(top.select_one("div.v3-navbar_mega-icon-lg"))
-        title = top.select_one(".v3-navbar_mega-link")
+        """The card at the top of a section: icon, title (sometimes a link), blurb.
+
+        `has-no-hover` is live's own word for a heading that is not a link, and
+        it is set on some <a>s too (Help & Support points at /use-cases): the
+        class is the intent, so those get no href.
+        """
+        icon = self.icon(top.select_one(
+            "div.v4-navbar_mega-icon-lg, div.v3-navbar_mega-icon-lg"))
+        title = top.select_one(".v4-navbar_mega-link")
         description = clean_text(top.select_one("div.text-size-tiny")) or None
         group = {
             "kind": "links",
@@ -297,58 +336,97 @@ class Extractor:
             "description": description,
             "icon": icon,
         }
-        if title is not None and title.name == "a":
+        if (title is not None and title.name == "a"
+                and not has_class(title, "has-no-hover")):
             group["href"] = self.href(title)
         return group
 
     def mega_links(self, wrapper):
         links = []
-        for anchor in wrapper.select("a.v3-navbar_mega-dropdown_link"):
+        for anchor in wrapper.select("a.v4-navbar_mega-dropdown_link"):
             link = self.link(anchor)
             if link:
                 links.append(link)
         return links
 
-    def mega_subcolumns(self, item_label, wrapper):
-        """Products' `Pipeline` / `Storage` sub-columns.
+    def post_cards(self, item_label, wrapper):
+        """The Blog column's latest posts, as title links.
 
-        One section of a column holding two narrow columns side by side, each a
-        small heading over rows that carry their own one-line description
-        (`.v3-navbar_mega-dropdown-item-wrapper`, gap 2.5rem, a vertical rule
-        between). `sub: true` is what tells the partial to lay them out that
-        way instead of stacking them like the column's other sections.
+        Each card is an image, a title, an excerpt and a `Read more`; only the
+        title and its href fit the schema, the same way the case-study and
+        webinar CMS lists are carried. These rotate with every post, so expect
+        them to drift weekly.
         """
-        groups = []
-        for column in wrapper.find_all("div", recursive=False):
-            bottom = column.select_one("div.v3-navbar_mega-dropdown-item-bottom")
-            if bottom is None:
+        links = []
+        for card in wrapper.select(".v2-cms-list_text-wrapper"):
+            anchor = card.select_one("a.v2-cms-list_link")
+            if anchor is None:
                 continue
-            heading = column.select_one("div.v2-text-color-tertiary")
-            links = []
-            for row in bottom.select("div.v3-navbar_mega-dropdown-item_nested"):
-                anchor = row.select_one("a.v3-navbar_mega-link")
-                if anchor is None:
-                    continue
-                link = self.link(
-                    anchor,
-                    description=clean_text(row.select_one("div.text-size-tiny")) or None,
-                )
-                if link:
-                    links.append(link)
-            if not links:
+            link = self.link(anchor)
+            if link:
+                links.append(link)
+        if links:
+            self.notes.append(
+                "bar: %s's post cards are carried as title links (no image, excerpt "
+                "or `Read more`)" % item_label)
+        return links
+
+    def sublink_name(self, node):
+        """`Axo<span>Edge</span>` is one word; a <sup> (`CV`) is a separate one."""
+        if node is None:
+            return ""
+        parts, sup = [], []
+        for text in node.find_all(string=True):
+            (sup if text.find_parent("sup") else parts).append(text.strip())
+        name = "".join(parts)
+        if sup:
+            name += " " + "".join(sup)
+        return name
+
+    def mega_subcolumns(self, item_label, wrapper):
+        """Products' `Pipeline` / `Storage` / `Detection` grid.
+
+        v4 lays these out as one CSS grid (`grid-template-columns: 1fr 1fr 1fr`)
+        filled row by row: the headings first, then one cell per product, with
+        an empty <div> holding a gap. So cell `i` belongs to column
+        `i % <headings>`. `sub: true` is what tells the partial to lay them out
+        side by side instead of stacking them like the column's other sections.
+        """
+        children = wrapper.find_all(recursive=False)
+        headings = []
+        for child in children:
+            if child.name == "a":
+                break
+            headings.append(clean_text(child))
+        if not headings:
+            return []
+        columns = [[] for _ in headings]
+        gaps = 0
+        for i, cell in enumerate(children[len(headings):]):
+            if not (cell.name == "a" and has_class(cell, "v4-navbar_mega-sublink")):
+                gaps += 1
                 continue
-            groups.append({
-                "kind": "links",
-                "links": links,
-                "label": clean_text(heading) or None,
-                "sub": True,
-            })
-        return groups
+            link = self.link(
+                cell,
+                label=self.sublink_name(cell.select_one(".v4-navbar_mega-sublink_name")),
+                description=clean_text(cell.select_one("div.text-size-tiny")) or None,
+                icon=self.icon(cell.select_one(".v4-navbar_mega-sublink_icon")),
+            )
+            if link:
+                columns[i % len(headings)].append(link)
+        if gaps:
+            self.notes.append(
+                "bar: %s's product grid has %d empty cell(s); the sub-columns stack "
+                "their rows, so a row after a gap moves up" % (item_label, gaps))
+        return [
+            {"kind": "links", "links": links, "label": label or None, "sub": True}
+            for label, links in zip(headings, columns) if links
+        ]
 
     def dropdown_item(self, node):
-        """Resources / Open Source / About: plain rows plus nested flyouts."""
-        label = clean_text(node.select_one("div.v3-navbar_dropdown-toggle"))
-        listing = node.select_one("nav.v3-navbar_dropdown-list")
+        """Open Source / About: plain rows (v4 has no nested flyouts in the bar)."""
+        label = clean_text(node.select_one("div.v4-navbar_dropdown-toggle"))
+        listing = node.select_one("nav.v4-navbar_dropdown-list")
         groups = []
 
         def run():
@@ -357,13 +435,10 @@ class Extractor:
                 groups.append({"kind": "links", "links": []})
             return groups[-1]
 
-        for child in (listing.find_all(recursive=False) if listing else []):
-            if child.name == "a" and has_class(child, "v3-navbar_dropdown-link"):
-                link = self.link(child)
-                if link:
-                    run()["links"].append(link)
-            elif has_class(child, "v3-navbar_menu-dropdown_nested"):
-                groups.append(self.submenu(child))
+        content = listing.select_one("div.v4-navbar_dropdown-content") if listing else None
+        for child in (content.find_all(recursive=False) if content else []):
+            if has_class(child, "v4-navbar_mega-dropdown_link-wrapper"):
+                run()["links"].extend(self.mega_links(child))
         return {
             "kind": "menu",
             "label": label,
@@ -1085,6 +1160,12 @@ def main(argv=None):
         help="Merge the scraped menu into the data file (additive: nothing the "
              "data file has and live lacks is dropped)",
     )
+    parser.add_argument(
+        "--replace", action="store_true",
+        help="With --write: write live's menu as it is, dropping what live lacks. "
+             "For a redesign, where carrying the old groups over would leave the "
+             "data file describing two menus at once",
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -1095,7 +1176,7 @@ def main(argv=None):
 
     live, notes = scrape(html, site_host(args.url))
     if live is None or not live["items"]:
-        print("ERROR: found no menu items in <nav class=\"v3-navbar_menu\"> on %s "
+        print("ERROR: found no menu items in <nav class=\"v4-navbar_menu\"> on %s "
               "(page markup may have changed)." % args.url, file=sys.stderr)
         return 2
 
@@ -1110,8 +1191,14 @@ def main(argv=None):
 
     report = build_report(live, data, notes, args.url, args.data)
 
+    if args.replace and not args.write:
+        parser.error("--replace only makes sense with --write")
+
     if args.write:
-        merged, kept = merge(live, data)
+        if args.replace:
+            merged, kept = {k: live.get(k) for k in ("host", "glyphs", "cta", "items", "mobile")}, []
+        else:
+            merged, kept = merge(live, data)
         write_data(args.data, merged)
         print("Wrote %s from %s." % (args.data, args.url), file=sys.stderr)
         for section in ("bar", "phone"):

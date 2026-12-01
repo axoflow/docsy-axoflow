@@ -12,46 +12,52 @@
 {{- $mega := .mega }}
           <div class="axo-nav-panel-inner">
             {{- if $mega }}
-              {{- /* Live's own layout, carried in the data: the white columns
-                     sit in one `3fr` block and the dark group takes the `1fr`
-                     track beside it, and a column is a stack of sections with a
-                     rule between. Neither is derivable from the group list --
-                     Solutions puts one group in the first column, Products four
-                     — so `column` states it and `sub` marks the pair that sits
-                     side by side. See the `mega_item` note in
-                     scripts/check_main_menu.py. */ -}}
-              {{- /* Partitioned by hand and keyed on the stringified column,
-                     not with `where`: that helper drops entries whose field
-                     type does not match the value compared against, so a panel
-                     holding `column: 1` beside `column: highlight` silently
-                     lost its white columns and rendered the dark one alone. */ -}}
-              {{- $white := slice }}
-              {{- $highlight := slice }}
+              {{- /* Live's own layout, carried in the data: a panel is a row of
+                     columns, each a stack of sections. `column` names the
+                     column a group sits in and `highlight` the tinted one;
+                     columns render in the order the data first names them,
+                     because v4 puts the tinted column first in Products and
+                     Resources and last in Solutions. `layout` is live's panel
+                     modifier and picks the grid tracks. See the `mega_item`
+                     note in scripts/check_main_menu.py. */ -}}
+              {{- /* Keyed on the stringified column, not partitioned with
+                     `where`: that helper drops entries whose field type does
+                     not match the value compared against, so a panel holding
+                     `column: 1` beside `column: highlight` silently lost its
+                     white columns. */ -}}
               {{- $tracks := slice }}
               {{- range .groups }}
                 {{- $key := printf "%v" (or .column "") }}
-                {{- if eq $key "highlight" }}
-                  {{- $highlight = $highlight | append . }}
-                {{- else }}
-                  {{- $white = $white | append . }}
-                  {{- if not (in $tracks $key) }}{{ $tracks = $tracks | append $key }}{{ end }}
-                {{- end }}
+                {{- if not (in $tracks $key) }}{{ $tracks = $tracks | append $key }}{{ end }}
               {{- end }}
-              <div class="axo-nav-cols">
+              {{- $groups := .groups }}
+              {{- /* Spelled out, not interpolated: purgecss extracts `[\w-]+`
+                     from this template and never sees a class built at render
+                     time. */}}
+              <div class="axo-nav-cols
+                {{- if eq .layout "products" }} axo-nav-cols--products
+                {{- else if eq .layout "resources" }} axo-nav-cols--resources{{ end }}">
                 {{- range $track := $tracks }}
                   {{- $sections := slice }}
-                  {{- range $white }}
+                  {{- range $groups }}
                     {{- if eq (printf "%v" (or .column "")) $track }}
                       {{- $sections = $sections | append . }}
                     {{- end }}
                   {{- end }}
-                  <div class="axo-nav-col">
+                  {{- /* Live's product grid is one grid whose rows line up across
+                         the sub-columns; ours is a subgrid, so each sub-column
+                         has to span the heading row plus the longest list. */}}
+                  {{- $subRows := 0 }}
+                  {{- range $sections }}
+                    {{- if and .sub (gt (len .links) $subRows) }}{{ $subRows = len .links }}{{ end }}
+                  {{- end }}
+                  <div class="axo-nav-col{{ if eq $track "highlight" }} axo-nav-col--highlight{{ end }}">
                     {{- range $i, $section := $sections }}
                       {{- $prevSub := false }}
                       {{- if gt $i 0 }}{{ $prevSub = (index $sections (sub $i 1)).sub }}{{ end }}
                       {{- $nextSub := false }}
                       {{- if lt (add $i 1) (len $sections) }}{{ $nextSub = (index $sections (add $i 1)).sub }}{{ end }}
-                      {{- if and $section.sub (not $prevSub) }}<div class="axo-nav-subcols">{{ end }}
+                      {{- if and $section.sub (not $prevSub) }}<div class="axo-nav-subcols" style="--axo-nav-subrows: {{ add $subRows 1 }}">{{ end }}
                       {{- partial "navbar-group.html" (dict
                             "group" $section "menu" $menu "prefix" $prefix
                             "mega" true "sub" $section.sub) }}
@@ -60,13 +66,6 @@
                   </div>
                 {{- end }}
               </div>
-              {{- range $highlight }}
-                <div class="axo-nav-col axo-nav-col--highlight">
-                  {{- partial "navbar-group.html" (dict
-                        "group" . "menu" $menu "prefix" $prefix
-                        "mega" true "sub" false) }}
-                </div>
-              {{- end }}
             {{- else }}
             {{- range $group := .groups }}
               {{- if eq .kind "submenu" }}

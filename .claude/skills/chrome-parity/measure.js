@@ -39,40 +39,58 @@
      which is the whole reason this script exists. */
   const PROFILES = {
     live: {
-      bar: '.v3-navbar_component, .v3-navbar_menu',
-      megaItem: '.v3-navbar_mega-menu-dropdown',
-      megaToggle: '.v3-navbar_mega-dropdown-toggle',
-      panel: '.v3-navbar_mega-dropdown-list',
-      colsBlock: '.v3-navbar_mega-dropdown-col-right',
-      column: '.v3-navbar_mega-dropdown-col',
-      highlight: '.v3-navbar_mega-dropdown-col.is-solutions-highlight',
-      subcols: '.v3-navbar_mega-dropdown-item-wrapper',
-      // A sub-column is an unclassed div in live's wrapper; the heading marks it.
-      subcol: '.v3-navbar_mega-dropdown-item-wrapper > div:not([class*="divider"])',
-      // What starts a section of a column. Live's heading block and the link
-      // collection under it are two siblings; both a heading block and the
-      // sub-column wrapper start one.
-      section: ':scope > .v3-navbar_mega-dropdown-item-top,'
-        + ':scope > .v3-navbar_mega-dropdown-item-wrapper',
+      // v4 since December 2026. The phone menu and the footer kept `v3-*`.
+      bar: '.v4-navbar_component, .v4-navbar_menu',
+      megaItem: '.v4-navbar_mega-menu-dropdown',
+      megaToggle: '.v4-navbar_mega-dropdown-toggle',
+      // What `w--open` goes on. Not the panel box: it carries a transparent
+      // 1.5rem `padding-top` above the panel, which would offset every top.
+      list: '.v4-navbar_mega-dropdown-list',
+      panel: '.v4-navbar_mega-dropdown-content',
+      colsBlock: '.v4-navbar_mega-dropdown-content',
+      column: '.v4-navbar_mega-dropdown-col',
+      highlight: '.v4-navbar_mega-dropdown-col.v2-background-color-secondary',
+      subcols: '.v4-navbar_mega-dropdown-item-wrapper',
+      // v4's product grid has no sub-column elements: one grid, filled row by
+      // row, headings first, an empty <div> for a gap. Column i is every n-th
+      // cell after the n headings.
+      subcolumns(wrapper) {
+        const kids = Array.from(wrapper.children);
+        const n = kids.findIndex((k) => k.tagName === 'A');
+        if (n <= 0) return [];
+        return kids.slice(0, n).map((heading, i) => ({
+          heading,
+          rows: kids.slice(n).filter((k, j) => j % n === i && k.tagName === 'A')
+            .map((a) => a.querySelector('.v4-navbar_mega-sublink_name') || a),
+        }));
+      },
+      // What starts a section of a column: a heading block, the product grid,
+      // or a bare blurb (Blog's Podcast line). The link collection under a
+      // heading block is its sibling, not a section of its own.
+      section: ':scope > .v4-navbar_mega-dropdown-item-top,'
+        + ':scope > .v4-navbar_mega-dropdown-item-wrapper,'
+        + ':scope > .text-size-tiny',
       ruleAbove(section) {
-        const prev = section.previousElementSibling;
+        // Spacers sit either side of the divider in v4.
+        let prev = section.previousElementSibling;
+        while (prev && /spacer-/.test(prev.className)) prev = prev.previousElementSibling;
         if (!prev || !/divider-horizontal/.test(prev.className)) return null;
         const s = getComputedStyle(prev);
         return `${s.borderTopWidth} ${s.borderTopColor}`;
       },
-      subHeading: '.v2-text-color-tertiary',
-      groupTitle: '.v3-navbar_mega-dropdown-item-top .v3-navbar_mega-link',
-      groupDesc: '.v3-navbar_mega-dropdown-item-top .text-size-tiny',
-      link: 'a.v3-navbar_mega-dropdown_link',
-      describedLink: '.v3-navbar_mega-dropdown-item_nested a.v3-navbar_mega-link',
-      linkDesc: '.v3-navbar_mega-dropdown-item_nested .text-size-tiny',
+      groupTitle: '.v4-navbar_mega-dropdown-item-top .v4-navbar_mega-link',
+      groupDesc: '.v4-navbar_mega-dropdown-item-top .text-size-tiny',
+      link: 'a.v4-navbar_mega-dropdown_link',
+      describedLink: '.v4-navbar_mega-sublink_name',
+      linkDesc: '.v4-navbar_mega-sublink .text-size-tiny',
+      cardIcon: '.v4-navbar_mega-sublink_icon',
       banner: '.v2-banner_component',
       footerColumn: '.v3-footer_row-1_column',
       open(item) {
         const toggle = item.querySelector(this.megaToggle);
         if (!toggle) return false;
         toggle.click();
-        const list = item.querySelector(this.panel);
+        const list = item.querySelector(this.list);
         if (list && !list.classList.contains('w--open')) {
           // Webflow opens on hover as well as click; if neither took, set the
           // state it would have set. Same computed styles either way.
@@ -83,7 +101,7 @@
       },
       close(item) {
         const toggle = item.querySelector(this.megaToggle);
-        const list = item.querySelector(this.panel);
+        const list = item.querySelector(this.list);
         if (toggle) toggle.classList.remove('w--open');
         if (list) list.classList.remove('w--open');
       },
@@ -97,14 +115,18 @@
       column: '.axo-nav-col',
       highlight: '.axo-nav-col--highlight',
       subcols: '.axo-nav-subcols',
-      subcol: '.axo-nav-subcol',
+      subcolumns(wrapper) {
+        return Array.from(wrapper.querySelectorAll(':scope > .axo-nav-subcol')).map((col) => ({
+          heading: col.querySelector(':scope > .axo-nav-group-title'),
+          rows: Array.from(col.querySelectorAll('.axo-nav-link-body > a')),
+        }));
+      },
       section: ':scope > .axo-nav-group, :scope > .axo-nav-subcols',
       ruleAbove(section) {
         const s = getComputedStyle(section);
         return parseFloat(s.borderTopWidth)
           ? `${s.borderTopWidth} ${s.borderTopColor}` : null;
       },
-      subHeading: '.axo-nav-group-title',
       groupTitle: '.axo-nav-group-title',
       groupDesc: '.axo-nav-group-desc',
       // A described row is live's `_nested` product row (22px), not one of its
@@ -115,6 +137,7 @@
       link: '.axo-nav-link-body:not(:has(> .axo-nav-link-desc)) > a',
       describedLink: '.axo-nav-link-body:has(> .axo-nav-link-desc) > a',
       linkDesc: '.axo-nav-link-desc',
+      cardIcon: '.axo-nav-card .axo-nav-icon',
       banner: '.axo-announcement',
       footerColumn: '.td-footer__column',
       open(item) {
@@ -231,11 +254,8 @@
       .filter((s) => s.offsetHeight || s.offsetWidth);
 
     const subcolsEl = col.querySelector(P.subcols);
-    const subcolEls = subcolsEl
-      ? Array.from(subcolsEl.querySelectorAll(P.subcol))
-        .filter((el) => el.querySelector(P.subHeading) || el.querySelector(P.link)
-          || el.querySelector(P.describedLink))
-      : [];
+    const subcolumns = subcolsEl ? P.subcolumns(subcolsEl) : [];
+    const cardIcon = col.querySelector(P.cardIcon);
 
     return {
       title: (col.querySelector(P.groupTitle)?.textContent || '').trim(),
@@ -246,8 +266,13 @@
       // not a child count, which the two sides do not agree on. A column that
       // gained or lost one shows up here before it shows up in a screenshot.
       sectionCount: sections.length,
-      sectionTops: sections.map(
-        (s) => round(s.getBoundingClientRect().top - origin.top)),
+      // The content top: our rule above a section is its own border and
+      // padding, live's is a sibling, so the border-box top is not comparable.
+      sectionTops: sections.map((s) => {
+        const cs = getComputedStyle(s);
+        return round(s.getBoundingClientRect().top - origin.top
+          + parseFloat(cs.borderTopWidth) + parseFloat(cs.paddingTop));
+      }),
       sectionRules: sections.map((s) => P.ruleAbove(s)),
       titleType: type(col.querySelector(P.groupTitle)),
       descType: type(col.querySelector(P.groupDesc)),
@@ -255,15 +280,20 @@
       linkPitch: pitch(Array.from(col.querySelectorAll(P.link)).slice(0, 4)),
       describedLinkType: type(col.querySelector(P.describedLink)),
       linkDescType: type(col.querySelector(P.linkDesc)),
-      subcols: subcolEls.length ? subcolEls.map((el) => ({
-        heading: (el.querySelector(P.subHeading)?.textContent || '').trim(),
-        headingType: type(el.querySelector(P.subHeading)),
-        content: content(el, origin),
-        rowPitch: pitch(Array.from(
-          el.querySelectorAll(`${P.describedLink}, ${P.link}`)).slice(0, 3)),
+      cardIcon: cardIcon ? box(cardIcon, origin) : null,
+      // Both sides lay the product grid out as a CSS grid, so the resolved
+      // tracks compare directly. Per column: the heading and its rows' left
+      // edges and pitch, which is what a reader sees line up.
+      subcolTracks: subcolsEl ? getComputedStyle(subcolsEl).gridTemplateColumns : null,
+      subcolGap: subcolsEl ? getComputedStyle(subcolsEl).columnGap : null,
+      subcols: subcolumns.length ? subcolumns.map((c) => ({
+        heading: (c.heading?.textContent || '').trim(),
+        headingType: type(c.heading),
+        headingBox: box(c.heading, origin),
+        rows: c.rows.map((r) => (r.textContent || '').trim().replace(/\s+/g, '')),
+        rowX: c.rows.map((r) => box(r, origin).x),
+        rowPitch: pitch(c.rows),
       })) : null,
-      subcolGap: subcolEls.length > 1
-        ? gap(subcolEls[0], subcolEls[1], origin) : null,
     };
   };
 
@@ -292,9 +322,17 @@
           edges: edges(colsBlock),
         } : null,
       columnGap: columns.length > 1 ? gap(columns[0], columns[1], origin) : null,
+      // Resolved tracks of the panel grid. Live's include its 1px divider
+      // tracks; ours draws the rule as a pseudo-element, so expect live to
+      // carry one more `1px` entry per rule and its fr tracks a third of a
+      // pixel narrower.
+      tracks: colsBlock ? getComputedStyle(colsBlock).gridTemplateColumns : null,
+      // Which column is tinted, in DOM order: v4 moves it per panel.
+      columnOrder: Array.from(item.querySelectorAll(P.column))
+        .map((c) => (c === highlight ? 'highlight' : 'white')),
       columns: columns.map((c) => measureColumn(c, origin)),
       highlight: highlight ? measureColumn(highlight, origin) : null,
-      // The dark column as a share of the panel: live's is 25% on the nose.
+      // The tinted column as a share of the panel.
       highlightShare: highlight
         ? `${round((highlight.getBoundingClientRect().width / origin.width) * 1000) / 10}%`
         : null,

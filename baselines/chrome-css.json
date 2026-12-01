@@ -1,10 +1,12 @@
 {
   "_comment": "axoflow.com's CSS for the chrome this site reproduces, normalized by scripts/check_chrome_css.py. Not a stylesheet: a baseline, so that a change to live's own design is visible as a diff. Regenerate with --write once the change is understood.",
   "prefixes": [
+    "v4-navbar",
     "v3-navbar",
     "v3-footer",
     "v2-banner",
     "v2-button",
+    "v4-dropdown-chevron",
     "v3-dropdown-chevron"
   ],
   "rules": {
@@ -161,16 +163,6 @@
       "vertical-align: sub",
       "width: 1.25rem"
     ],
-    ".v3-dropdown-chevron-sm": [
-      "align-items: center",
-      "color: var(--_colors-v2---border-color--border-primary)",
-      "display: flex",
-      "flex-direction: column",
-      "height: 1rem",
-      "justify-content: center",
-      "transition: transform .1s ease-out",
-      "width: 1rem"
-    ],
     ".v3-footer_row-1": [
       "border-top: 1px solid var(--_colors-v2---border-color--border-tertiary-2)",
       "padding-bottom: 3.75rem",
@@ -253,51 +245,6 @@
       "grid-row-gap: 1rem",
       "margin-left: auto"
     ],
-    ".v3-navbar-component": [
-      "left: 0",
-      "margin-bottom: calc(-1*var(--_numbers---nav))",
-      "position: sticky",
-      "right: 0",
-      "top: 0",
-      "z-index: 999"
-    ],
-    ".v3-navbar_component": [
-      "align-items: center",
-      "background-color: var(--_colors-v2---background-color--background-primary)",
-      "border-bottom: 1px solid #141d621a",
-      "color: var(--text-color--text-alternate)",
-      "display: flex",
-      "font-size: .875rem",
-      "font-weight: 400",
-      "height: auto",
-      "padding: 1.25rem 2.5rem",
-      "transition: padding .2s ease-out,background-color .2s ease-out",
-      "width: 100%"
-    ],
-    ".v3-navbar_container": [
-      "align-items: center",
-      "display: flex",
-      "flex-flow: row",
-      "height: 100%",
-      "justify-content: space-between",
-      "margin-left: auto",
-      "margin-right: auto",
-      "max-width: 80rem",
-      "position: relative",
-      "width: 100%"
-    ],
-    ".v3-navbar_dropdown-link": [
-      "display: inline-block",
-      "padding: .5rem 2.5rem",
-      "white-space: break-spaces",
-      "width: 100%"
-    ],
-    ".v3-navbar_dropdown-link.w--current": [
-      "color: var(--base-color-neutral--black)"
-    ],
-    ".v3-navbar_dropdown-link:hover": [
-      "background-color: var(--_colors-v2---background-color--background-secondary)"
-    ],
     ".v3-navbar_dropdown-link_nested": [
       "display: inline-block",
       "padding: .5rem 2.5rem",
@@ -306,19 +253,6 @@
     ],
     ".v3-navbar_dropdown-link_nested.w--current": [
       "color: var(--base-color-neutral--black)"
-    ],
-    ".v3-navbar_dropdown-list": [
-      "box-shadow: 0 5rem 5rem #00000026",
-      "font-size: .875rem",
-      "position: absolute"
-    ],
-    ".v3-navbar_dropdown-list.w--open": [
-      "background-color: var(--_colors-v2---background-color--background-primary)",
-      "color: var(--_colors-v2---link-color--link-primary)",
-      "margin-left: -1rem",
-      "padding-bottom: 2rem",
-      "padding-top: 2rem",
-      "width: 17rem"
     ],
     ".v3-navbar_dropdown-list_nested": [
       "color: var(--link-color--link-alternate)",
@@ -338,23 +272,6 @@
       "padding-bottom: 2rem",
       "padding-top: 2rem"
     ],
-    ".v3-navbar_dropdown-toggle": [
-      "align-items: center",
-      "color: var(--_colors-v2---link-color--link-secondary)",
-      "display: flex",
-      "grid-column-gap: .5rem",
-      "padding: .5rem .75rem"
-    ],
-    ".v3-navbar_dropdown-toggle.w--open": [
-      "color: var(--_colors-v2---link-color--link-tertiary)"
-    ],
-    ".v3-navbar_dropdown-toggle.w--open .v3-dropdown-chevron-sm": [
-      "transform: rotate(180deg)"
-    ],
-    ".v3-navbar_dropdown-toggle_link": [
-      "inset: 0%",
-      "position: absolute"
-    ],
     ".v3-navbar_dropdown-toggle_nested": [
       "align-items: center",
       "color: var(--text-color--text-alternate)",
@@ -366,192 +283,15 @@
     ".v3-navbar_dropdown-toggle_nested.w--open .v3-dropdown-chevron-lg": [
       "transform: rotate(180deg)"
     ],
-    ".v3-navbar_dropdown-toggle_nested.w--open .v3-dropdown-chevron-sm": [
-      "transform: rotate(-90deg)"
-    ],
     ".v3-navbar_dropdown-toggle_nested:hover": [
       "background-color: var(--_colors-v2---background-color--background-secondary)"
-    ],
-    ".v3-navbar_link": [
-      "color: var(--text-color--text-primary)",
-      "padding: .5rem 1rem"
-    ],
-    ".v3-navbar_link.w--current": [
-      "color: var(--base-color-neutral--black)"
-    ],
-    ".v3-navbar_logo": [
-      "align-items: center",
-      "display: flex",
-      "flex-direction: column",
-      "justify-content: center",
-      "max-width: 8.75rem",
-      "transition: max-width .1s ease-out",
-      "width: 100%"
-    ],
-    ".v3-navbar_logo-link": [
-      "color: inherit",
-      "flex: 1",
-      "padding-left: 0"
-    ],
-    ".v3-navbar_mega-dropdown-col-right": [
-      "grid-column-gap: 2rem",
-      "grid-row-gap: 2rem",
-      "grid-template-columns: 1fr max-content 1fr",
-      "grid-template-rows: auto",
-      "padding: 2.5rem"
-    ],
-    ".v3-navbar_mega-dropdown-col.is-solutions-highlight": [
-      "background-color: var(--_colors-v2---background-color--background-alternate)",
-      "color: var(--_colors-v2---text-color--text-alternate)",
-      "padding: 2.5rem"
-    ],
-    ".v3-navbar_mega-dropdown-content": [
-      "grid-column-gap: 4.5rem",
-      "grid-row-gap: 4.5rem",
-      "grid-template-columns: 2fr",
-      "grid-template-rows: auto"
-    ],
-    ".v3-navbar_mega-dropdown-content.is-solutions": [
-      "grid-column-gap: 0rem",
-      "grid-row-gap: 0rem",
-      "grid-template-columns: 3fr 1fr"
-    ],
-    ".v3-navbar_mega-dropdown-divider-horizontal": [
-      "border-top: 1px solid var(--_colors-v2---border-color--border-tertiary-2)"
-    ],
-    ".v3-navbar_mega-dropdown-divider-vertical": [
-      "border-right: 1px solid var(--_colors-v2---border-color--border-tertiary-2)"
-    ],
-    ".v3-navbar_mega-dropdown-item-bottom": [
-      "align-items: flex-start",
-      "display: flex",
-      "flex-flow: column",
-      "grid-column-gap: 1rem",
-      "grid-row-gap: 1rem",
-      "justify-content: flex-start"
-    ],
-    ".v3-navbar_mega-dropdown-item-wrapper": [
-      "align-items: stretch",
-      "grid-column-gap: 1rem",
-      "grid-row-gap: 1rem",
-      "justify-content: flex-start",
-      "padding-bottom: 1rem",
-      "padding-top: 1rem"
-    ],
-    ".v3-navbar_mega-dropdown-item_nested": [
-      "display: flex",
-      "grid-column-gap: .75rem",
-      "grid-row-gap: .75rem"
-    ],
-    ".v3-navbar_mega-dropdown-list": [
-      "box-shadow: 0 5rem 5rem #00000026",
-      "font-size: .875rem",
-      "position: absolute"
-    ],
-    ".v3-navbar_mega-dropdown-list.is-solutions.w--open": [
-      "padding: 0"
-    ],
-    ".v3-navbar_mega-dropdown-list.w--open": [
-      "background-color: var(--_colors-v2---background-color--background-primary)",
-      "color: var(--_colors-v2---link-color--link-primary)",
-      "left: -1rem",
-      "padding: 2.5rem 6rem 4.5rem",
-      "width: calc(100% + 2rem)"
-    ],
-    ".v3-navbar_mega-dropdown-toggle": [
-      "align-items: center",
-      "display: flex",
-      "grid-column-gap: .5rem",
-      "padding: .5rem .75rem"
-    ],
-    ".v3-navbar_mega-dropdown-toggle.w--open": [
-      "color: var(--_colors-v2---text-color--text-tertiary)"
-    ],
-    ".v3-navbar_mega-dropdown-toggle.w--open .v3-dropdown-chevron-sm": [
-      "transform: rotate(180deg)"
-    ],
-    ".v3-navbar_mega-dropdown_collection-item": [
-      "display: block"
-    ],
-    ".v3-navbar_mega-dropdown_collection-list": [
-      "display: flex",
-      "flex-flow: column",
-      "grid-column-gap: 1rem",
-      "grid-row-gap: 1rem"
-    ],
-    ".v3-navbar_mega-dropdown_collection-wrapper": [
-      "margin-top: 1.5rem"
-    ],
-    ".v3-navbar_mega-dropdown_link": [
-      "display: inline",
-      "font-weight: 500",
-      "padding: 0",
-      "white-space: break-spaces",
-      "width: 100%"
-    ],
-    ".v3-navbar_mega-dropdown_link.w--current": [
-      "color: inherit"
-    ],
-    ".v3-navbar_mega-dropdown_link:hover": [
-      "text-decoration: underline"
     ],
     ".v3-navbar_mega-icon-lg": [
       "height: 2.5rem",
       "width: 2.5rem"
     ],
-    ".v3-navbar_mega-icon-sm": [
-      "flex: none",
-      "height: 2rem",
-      "width: 2rem"
-    ],
-    ".v3-navbar_mega-link": [
-      "align-items: center",
-      "color: var(--_colors-v2---link-color--link-secondary)",
-      "display: inline-flex",
-      "font-size: 1.375rem",
-      "font-weight: 500",
-      "grid-column-gap: .25rem",
-      "grid-row-gap: .25rem",
-      "justify-content: flex-start",
-      "line-height: 1.45"
-    ],
-    ".v3-navbar_mega-link.has-no-hover:hover": [
-      "text-decoration: none"
-    ],
-    ".v3-navbar_mega-link:hover": [
-      "text-decoration: underline"
-    ],
-    ".v3-navbar_mega-menu-dropdown": [
-      "position: static",
-      "word-break: normal"
-    ],
-    ".v3-navbar_menu": [
-      "align-items: center",
-      "display: flex",
-      "justify-content: flex-end",
-      "position: static"
-    ],
-    ".v3-navbar_menu-buttons": [
-      "align-items: center",
-      "display: flex",
-      "grid-auto-columns: 1fr",
-      "grid-column-gap: 1rem",
-      "grid-row-gap: 1rem",
-      "grid-template-columns: 1fr 1fr",
-      "grid-template-rows: auto",
-      "margin-left: 2rem"
-    ],
     ".v3-navbar_menu-dropdown": [
       "word-break: normal"
-    ],
-    ".v3-navbar_menu-dropdown_nested": [
-      "display: block",
-      "min-width: 15rem",
-      "width: 100%"
-    ],
-    ".v3-navbar_menu-links": [
-      "white-space: normal",
-      "word-break: keep-all"
     ],
     ".v3-navbar_mobile-contents": [
       "display: none"
@@ -567,6 +307,295 @@
     ],
     ".v3-navbar_mobile-menu-link.w--current": [
       "color: var(--base-color-neutral--black)"
+    ],
+    ".v4-dropdown-chevron": [
+      "align-items: center",
+      "color: var(--_colors-v2---border-color--border-primary)",
+      "display: inline-block",
+      "flex-direction: column",
+      "flex: none",
+      "height: 1.5rem",
+      "justify-content: center",
+      "transition: transform .1s ease-out",
+      "width: 1.5rem"
+    ],
+    ".v4-dropdown-chevron.is-medium": [
+      "height: 1.25rem",
+      "width: 1.25rem"
+    ],
+    ".v4-dropdown-chevron.is-medium.is-absolute": [
+      "position: absolute",
+      "right: 0",
+      "top: 0"
+    ],
+    ".v4-dropdown-chevron.is-small": [
+      "height: 1rem",
+      "width: 1rem"
+    ],
+    ".v4-dropdown-chevron.is-text-style-1line": [
+      "height: 1.25rem",
+      "inset: 0% -.7rem 0% auto",
+      "position: absolute",
+      "width: 1.25rem"
+    ],
+    ".v4-navbar-component": [
+      "left: 0",
+      "margin-bottom: calc(-1*var(--_numbers---nav))",
+      "position: sticky",
+      "right: 0",
+      "top: 0",
+      "z-index: 999"
+    ],
+    ".v4-navbar_component": [
+      "align-items: center",
+      "background-color: var(--_colors-v2---background-color--background-primary)",
+      "border-bottom: 1px solid #141d621a",
+      "color: var(--text-color--text-alternate)",
+      "display: flex",
+      "font-size: .875rem",
+      "font-weight: 400",
+      "height: auto",
+      "padding: 1.25rem 2.5rem",
+      "transition: padding .2s ease-out,background-color .2s ease-out",
+      "width: 100%"
+    ],
+    ".v4-navbar_container": [
+      "align-items: center",
+      "display: flex",
+      "flex-flow: row",
+      "height: 100%",
+      "justify-content: space-between",
+      "margin-left: auto",
+      "margin-right: auto",
+      "max-width: 80rem",
+      "position: relative",
+      "width: 100%"
+    ],
+    ".v4-navbar_dropdown-content": [
+      "background-color: var(--_colors-v2---background-color--background-primary)",
+      "display: flex",
+      "flex-flow: column",
+      "grid-column-gap: 1rem",
+      "grid-row-gap: 1rem",
+      "padding: 2rem 1.75rem"
+    ],
+    ".v4-navbar_dropdown-list": [
+      "box-shadow: 0 5rem 5rem #00000026",
+      "font-size: .875rem",
+      "position: absolute"
+    ],
+    ".v4-navbar_dropdown-list.w--open": [
+      "background-color: var(--_colors-v2---base-color-neutral--transparent)",
+      "color: var(--_colors-v2---link-color--link-primary)",
+      "margin-left: -1rem",
+      "padding-top: 1.5rem",
+      "width: 21rem"
+    ],
+    ".v4-navbar_dropdown-toggle": [
+      "align-items: center",
+      "color: var(--_colors-v2---link-color--link-secondary)",
+      "display: flex",
+      "grid-column-gap: .5rem",
+      "padding: .5rem .75rem"
+    ],
+    ".v4-navbar_dropdown-toggle.w--open": [
+      "color: var(--_colors-v2---link-color--link-tertiary)"
+    ],
+    ".v4-navbar_dropdown-toggle.w--open .v4-dropdown-chevron.is-small": [
+      "transform: rotate(180deg)"
+    ],
+    ".v4-navbar_link": [
+      "color: var(--text-color--text-primary)",
+      "padding: .5rem 1rem"
+    ],
+    ".v4-navbar_link.w--current": [
+      "color: var(--base-color-neutral--black)"
+    ],
+    ".v4-navbar_logo": [
+      "align-items: center",
+      "display: flex",
+      "flex-direction: column",
+      "justify-content: center",
+      "max-width: 8.75rem",
+      "transition: max-width .1s ease-out",
+      "width: 100%"
+    ],
+    ".v4-navbar_logo-link": [
+      "color: inherit",
+      "flex: 1"
+    ],
+    ".v4-navbar_mega-dropdown-col": [
+      "min-width: 0",
+      "padding: 3rem 1.75rem"
+    ],
+    ".v4-navbar_mega-dropdown-content": [
+      "background-color: var(--_colors-v2---background-color--background-primary)",
+      "grid-column-gap: 0px",
+      "grid-row-gap: 0px",
+      "grid-template-rows: auto"
+    ],
+    ".v4-navbar_mega-dropdown-content.is-products": [
+      "grid-template-columns: minmax(36rem,2fr) minmax(12rem,1fr) max-content minmax(12rem,1fr)"
+    ],
+    ".v4-navbar_mega-dropdown-content.is-resources": [
+      "grid-template-columns: 1fr 1fr max-content 2fr"
+    ],
+    ".v4-navbar_mega-dropdown-divider-horizontal": [
+      "border-top: 1px solid var(--_colors-v2---border-color--border-tertiary-2)"
+    ],
+    ".v4-navbar_mega-dropdown-divider-vertical": [
+      "border-right: 1px solid var(--_colors-v2---border-color--border-tertiary-2)"
+    ],
+    ".v4-navbar_mega-dropdown-divider-vertical.is-smaller": [
+      "margin-bottom: 3rem",
+      "margin-top: 3rem"
+    ],
+    ".v4-navbar_mega-dropdown-item-wrapper": [
+      "display: grid",
+      "grid-auto-columns: 1fr",
+      "grid-column-gap: 1.25rem",
+      "grid-row-gap: 1.5rem",
+      "grid-template-columns: 1fr 1fr 1fr",
+      "grid-template-rows: auto",
+      "justify-content: flex-start",
+      "place-items: start"
+    ],
+    ".v4-navbar_mega-dropdown-list": [
+      "box-shadow: 0 5rem 5rem #00000026",
+      "font-size: .875rem",
+      "position: absolute"
+    ],
+    ".v4-navbar_mega-dropdown-list.w--open": [
+      "background-color: var(--_colors-v2---base-color-neutral--transparent)",
+      "color: var(--_colors-v2---link-color--link-primary)",
+      "left: -1rem",
+      "padding-top: 1.5rem",
+      "width: calc(100% + 2rem)"
+    ],
+    ".v4-navbar_mega-dropdown-toggle": [
+      "align-items: center",
+      "display: flex",
+      "grid-column-gap: .5rem",
+      "padding: .5rem .75rem"
+    ],
+    ".v4-navbar_mega-dropdown-toggle.w--open": [
+      "color: var(--_colors-v2---text-color--text-tertiary)"
+    ],
+    ".v4-navbar_mega-dropdown-toggle.w--open .v4-dropdown-chevron.is-small": [
+      "transform: rotate(180deg)"
+    ],
+    ".v4-navbar_mega-dropdown_collection-item": [
+      "position: relative"
+    ],
+    ".v4-navbar_mega-dropdown_collection-item.is-flex": [
+      "align-items: center",
+      "display: flex",
+      "justify-content: flex-start"
+    ],
+    ".v4-navbar_mega-dropdown_collection-list": [
+      "display: flex",
+      "flex-flow: column",
+      "grid-column-gap: 1rem",
+      "grid-row-gap: 1rem"
+    ],
+    ".v4-navbar_mega-dropdown_collection-wrapper": [
+      "margin-top: 1.5rem"
+    ],
+    ".v4-navbar_mega-dropdown_link": [
+      "display: inline",
+      "font-weight: 500",
+      "padding: 0",
+      "white-space: break-spaces"
+    ],
+    ".v4-navbar_mega-dropdown_link-wrapper": [
+      "position: relative"
+    ],
+    ".v4-navbar_mega-dropdown_link.is-one-line": [
+      "margin-left: 0",
+      "margin-right: 0",
+      "overflow: hidden",
+      "text-overflow: ellipsis",
+      "white-space: nowrap"
+    ],
+    ".v4-navbar_mega-dropdown_link.text-style-1line": [
+      "margin-left: 0",
+      "margin-right: 0"
+    ],
+    ".v4-navbar_mega-dropdown_link.w--current": [
+      "color: inherit"
+    ],
+    ".v4-navbar_mega-dropdown_link:hover": [
+      "text-decoration: underline"
+    ],
+    ".v4-navbar_mega-icon-lg": [
+      "height: 2.5rem",
+      "width: 2.5rem"
+    ],
+    ".v4-navbar_mega-link": [
+      "align-items: center",
+      "color: var(--_colors-v2---link-color--link-secondary)",
+      "display: inline-flex",
+      "font-size: 1.375rem",
+      "font-weight: 500",
+      "grid-column-gap: .25rem",
+      "grid-row-gap: .25rem",
+      "justify-content: flex-start",
+      "line-height: 1.45"
+    ],
+    ".v4-navbar_mega-link.has-no-hover:hover": [
+      "text-decoration: none"
+    ],
+    ".v4-navbar_mega-link:hover": [
+      "text-decoration: underline"
+    ],
+    ".v4-navbar_mega-menu-dropdown": [
+      "position: static",
+      "word-break: normal"
+    ],
+    ".v4-navbar_mega-sublink": [
+      "display: grid",
+      "grid-auto-columns: 1fr",
+      "grid-column-gap: .5rem",
+      "grid-row-gap: .25rem",
+      "grid-template-columns: max-content 1fr",
+      "grid-template-rows: auto auto"
+    ],
+    ".v4-navbar_mega-sublink_icon": [
+      "height: 2rem",
+      "width: 2rem"
+    ],
+    ".v4-navbar_mega-sublink_name": [
+      "color: var(--_colors-v2---link-color--link-secondary)",
+      "font-size: 1.375rem",
+      "line-height: 1.45",
+      "position: relative"
+    ],
+    ".v4-navbar_mega-sublink_placeholder": [
+      "height: 1px",
+      "width: 1px"
+    ],
+    ".v4-navbar_menu": [
+      "align-items: center",
+      "display: flex",
+      "justify-content: flex-end",
+      "position: static"
+    ],
+    ".v4-navbar_menu-buttons": [
+      "align-items: center",
+      "display: flex",
+      "grid-auto-columns: 1fr",
+      "grid-column-gap: 1rem",
+      "grid-row-gap: 1rem",
+      "grid-template-columns: 1fr 1fr",
+      "grid-template-rows: auto",
+      "margin-left: 2rem"
+    ],
+    ".v4-navbar_menu-dropdown": [
+      "word-break: normal"
+    ],
+    ".v4-navbar_menu-links": [
+      "white-space: normal",
+      "word-break: keep-all"
     ],
     "@media screen and (max-width:479px) | .v3-footer_row-1_columns": [
       "grid-template-columns: 1fr"
@@ -604,10 +633,6 @@
     "@media screen and (max-width:767px) | .v3-footer_row-3_social-links": [
       "margin-left: 0"
     ],
-    "@media screen and (max-width:767px) | .v3-navbar_component": [
-      "padding-left: 1.25rem",
-      "padding-right: 1.25rem"
-    ],
     "@media screen and (max-width:767px) | .v3-navbar_dropdown-link_nested": [
       "padding-left: 2.5rem",
       "padding-right: 2.5rem"
@@ -615,9 +640,6 @@
     "@media screen and (max-width:767px) | .v3-navbar_dropdown-toggle_nested": [
       "padding-left: 1.25rem",
       "padding-right: 1.25rem"
-    ],
-    "@media screen and (max-width:767px) | .v3-navbar_logo-link": [
-      "padding-left: 0"
     ],
     "@media screen and (max-width:767px) | .v3-navbar_mobile-menu-label": [
       "padding-left: 1.25rem",
@@ -627,32 +649,12 @@
       "padding-left: 1.25rem",
       "padding-right: 1.25rem"
     ],
+    "@media screen and (max-width:767px) | .v4-navbar_component": [
+      "padding-left: 1.25rem",
+      "padding-right: 1.25rem"
+    ],
     "@media screen and (max-width:991px) | .v3-dropdown-chevron-lg": [
       "inset: auto 0% auto auto"
-    ],
-    "@media screen and (max-width:991px) | .v3-dropdown-chevron-sm": [
-      "inset: auto 0% auto auto"
-    ],
-    "@media screen and (max-width:991px) | .v3-navbar_component": [
-      "padding-bottom: .875rem",
-      "padding-top: .875rem"
-    ],
-    "@media screen and (max-width:991px) | .v3-navbar_container": [
-      "position: static"
-    ],
-    "@media screen and (max-width:991px) | .v3-navbar_desktop-contents": [
-      "display: none"
-    ],
-    "@media screen and (max-width:991px) | .v3-navbar_dropdown-link": [
-      "color: var(--link-color--link-alternate)",
-      "display: block",
-      "font-size: 1rem",
-      "margin-left: 1rem",
-      "padding: .75rem 0",
-      "width: auto"
-    ],
-    "@media screen and (max-width:991px) | .v3-navbar_dropdown-link.w--current": [
-      "color: inherit"
     ],
     "@media screen and (max-width:991px) | .v3-navbar_dropdown-link_nested": [
       "border-bottom: 1px solid var(--_colors-v2---border-color--border-tertiary-2)",
@@ -664,19 +666,6 @@
     ],
     "@media screen and (max-width:991px) | .v3-navbar_dropdown-link_nested.w--current": [
       "color: inherit"
-    ],
-    "@media screen and (max-width:991px) | .v3-navbar_dropdown-list": [
-      "height: 0",
-      "overflow: hidden",
-      "position: relative"
-    ],
-    "@media screen and (max-width:991px) | .v3-navbar_dropdown-list.w--open": [
-      "background-color: inherit",
-      "border-style: none",
-      "color: var(--link-color--link-alternate)",
-      "font-size: 1rem",
-      "height: auto",
-      "padding: 0"
     ],
     "@media screen and (max-width:991px) | .v3-navbar_dropdown-list_nested": [
       "font-size: 1rem",
@@ -693,13 +682,6 @@
       "padding-top: 0",
       "transform: none"
     ],
-    "@media screen and (max-width:991px) | .v3-navbar_dropdown-toggle": [
-      "align-items: center",
-      "display: flex",
-      "padding-bottom: .75rem",
-      "padding-left: 0",
-      "padding-top: .75rem"
-    ],
     "@media screen and (max-width:991px) | .v3-navbar_dropdown-toggle_nested": [
       "align-items: center",
       "border-bottom: 1px solid var(--_colors-v2---border-color--border-tertiary-2)",
@@ -713,71 +695,8 @@
     "@media screen and (max-width:991px) | .v3-navbar_dropdown-toggle_nested:hover": [
       "background-color: var(--_colors-v2---base-color-neutral--transparent)"
     ],
-    "@media screen and (max-width:991px) | .v3-navbar_link": [
-      "display: none",
-      "padding: .75rem 0",
-      "width: auto"
-    ],
-    "@media screen and (max-width:991px) | .v3-navbar_mega-dropdown-list": [
-      "height: 0",
-      "overflow: hidden",
-      "position: relative"
-    ],
-    "@media screen and (max-width:991px) | .v3-navbar_mega-dropdown-list.w--open": [
-      "background-color: inherit",
-      "border-style: none",
-      "color: var(--link-color--link-alternate)",
-      "font-size: 1rem",
-      "height: auto",
-      "padding: 0"
-    ],
-    "@media screen and (max-width:991px) | .v3-navbar_mega-dropdown-toggle": [
-      "align-items: center",
-      "display: flex",
-      "padding-bottom: .75rem",
-      "padding-left: 0",
-      "padding-top: .75rem"
-    ],
-    "@media screen and (max-width:991px) | .v3-navbar_mega-dropdown_link": [
-      "color: var(--link-color--link-alternate)",
-      "display: block",
-      "font-size: 1rem",
-      "margin-left: 1rem",
-      "padding: .75rem 0",
-      "width: auto"
-    ],
-    "@media screen and (max-width:991px) | .v3-navbar_mega-dropdown_link.w--current": [
-      "color: inherit"
-    ],
-    "@media screen and (max-width:991px) | .v3-navbar_menu": [
-      "background-color: var(--_colors-v2---background-color--background-primary)",
-      "height: calc(100dvh - var(--_numbers---nav))",
-      "overflow: auto",
-      "padding-bottom: 2rem",
-      "padding-top: 0",
-      "position: absolute"
-    ],
-    "@media screen and (max-width:991px) | .v3-navbar_menu-buttons": [
-      "align-items: stretch",
-      "flex-direction: column",
-      "grid-column-gap: 1.5rem",
-      "grid-row-gap: 1.5rem",
-      "grid-template-columns: 1fr",
-      "grid-template-rows: auto auto",
-      "margin-left: 0",
-      "padding: 2rem"
-    ],
     "@media screen and (max-width:991px) | .v3-navbar_menu-dropdown": [
       "display: block",
-      "font-size: 1rem"
-    ],
-    "@media screen and (max-width:991px) | .v3-navbar_menu-dropdown_nested": [
-      "display: block",
-      "font-size: 1rem",
-      "padding-left: 2.5rem",
-      "width: 100%"
-    ],
-    "@media screen and (max-width:991px) | .v3-navbar_menu-links": [
       "font-size: 1rem"
     ],
     "@media screen and (max-width:991px) | .v3-navbar_mobile-contents": [
@@ -804,6 +723,103 @@
     ],
     "@media screen and (max-width:991px) | .v3-navbar_mobile-menu-link.w--current": [
       "color: inherit"
+    ],
+    "@media screen and (max-width:991px) | .v4-dropdown-chevron": [
+      "inset: auto 0% auto auto"
+    ],
+    "@media screen and (max-width:991px) | .v4-navbar_component": [
+      "padding-bottom: .875rem",
+      "padding-top: .875rem"
+    ],
+    "@media screen and (max-width:991px) | .v4-navbar_container": [
+      "position: static"
+    ],
+    "@media screen and (max-width:991px) | .v4-navbar_desktop-contents": [
+      "display: none"
+    ],
+    "@media screen and (max-width:991px) | .v4-navbar_dropdown-list": [
+      "height: 0",
+      "overflow: hidden",
+      "position: relative"
+    ],
+    "@media screen and (max-width:991px) | .v4-navbar_dropdown-list.w--open": [
+      "background-color: inherit",
+      "border-style: none",
+      "color: var(--link-color--link-alternate)",
+      "font-size: 1rem",
+      "height: auto",
+      "padding: 0"
+    ],
+    "@media screen and (max-width:991px) | .v4-navbar_dropdown-toggle": [
+      "align-items: center",
+      "display: flex",
+      "padding-bottom: .75rem",
+      "padding-left: 0",
+      "padding-top: .75rem"
+    ],
+    "@media screen and (max-width:991px) | .v4-navbar_link": [
+      "display: none",
+      "padding: .75rem 0",
+      "width: auto"
+    ],
+    "@media screen and (max-width:991px) | .v4-navbar_logo-link": [
+      "flex: 0 auto"
+    ],
+    "@media screen and (max-width:991px) | .v4-navbar_mega-dropdown-list": [
+      "height: 0",
+      "overflow: hidden",
+      "position: relative"
+    ],
+    "@media screen and (max-width:991px) | .v4-navbar_mega-dropdown-list.w--open": [
+      "background-color: inherit",
+      "border-style: none",
+      "color: var(--link-color--link-alternate)",
+      "font-size: 1rem",
+      "height: auto",
+      "padding: 0"
+    ],
+    "@media screen and (max-width:991px) | .v4-navbar_mega-dropdown-toggle": [
+      "align-items: center",
+      "display: flex",
+      "padding-bottom: .75rem",
+      "padding-left: 0",
+      "padding-top: .75rem"
+    ],
+    "@media screen and (max-width:991px) | .v4-navbar_mega-dropdown_link": [
+      "color: var(--link-color--link-alternate)",
+      "display: block",
+      "font-size: 1rem",
+      "margin-left: 1rem",
+      "padding: .75rem 0",
+      "width: auto"
+    ],
+    "@media screen and (max-width:991px) | .v4-navbar_mega-dropdown_link.w--current": [
+      "color: inherit"
+    ],
+    "@media screen and (max-width:991px) | .v4-navbar_menu": [
+      "background-color: var(--_colors-v2---background-color--background-primary)",
+      "height: calc(100dvh - var(--_numbers---nav))",
+      "overflow: auto",
+      "padding-bottom: 2rem",
+      "padding-top: 0",
+      "position: absolute"
+    ],
+    "@media screen and (max-width:991px) | .v4-navbar_menu-buttons": [
+      "align-items: stretch",
+      "flex-direction: column",
+      "grid-column-gap: 1.5rem",
+      "grid-row-gap: 1.5rem",
+      "grid-template-columns: 1fr",
+      "grid-template-rows: auto auto",
+      "margin-left: 0",
+      "padding: 2rem"
+    ],
+    "@media screen and (max-width:991px) | .v4-navbar_menu-dropdown": [
+      "display: block",
+      "font-size: 1rem"
+    ],
+    "@media screen and (max-width:991px) | .v4-navbar_menu-links": [
+      "font-size: 1rem"
     ]
   },
   "source": "https://axoflow.com/"
