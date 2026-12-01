@@ -232,7 +232,7 @@
         {{- $lastSeg := index $segs (sub (len $segs) 1) -}}
         {{- $isLatest := true -}}
         {{- $isHidden := false -}}
-        {{- range . }}{{ if and (not .latest) (eq (printf "%v" .version) $lastSeg) }}{{ $isLatest = false }}{{ $isHidden = .hidden | default false }}{{ end }}{{ end -}}
+        {{- range . }}{{ if eq (printf "%v" .version) $lastSeg }}{{ $isLatest = false }}{{ $isHidden = .hidden | default false }}{{ end }}{{ end -}}
         {{- /* CHANGED (project override): was `and $isLatest (gt (len .) 1)`.
                Archived builds get the same filter, reading the unified root
                index — see the header comment.

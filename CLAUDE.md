@@ -143,7 +143,11 @@ reference user.
 - `scripts/ci/versions.py` — all `data/versions.yaml` handling: `plan` (target
   URL and bucket prefix, dirs to protect and to pull into the unified search
   index, the version list to overlay onto an archived ref), `matrix`, and
-  `branch-version`. Supports `hidden` (preview) versions. A site with no
+  `branch-version`. Supports `hidden` (preview) versions, and a `ref` on the
+  `latest` entry, which also publishes the current release at `/<version>/`
+  (so links to that path work before it is archived). The templates treat that
+  copy as the current release: no banner, one switcher entry, the root search
+  index. It is left out of `search_dirs`, since the root already indexes it. A site with no
   `data/versions.yaml` yet gets the root deploy with nothing to protect and
   empty lists, so it can run the full pipeline before its first archived version.
 

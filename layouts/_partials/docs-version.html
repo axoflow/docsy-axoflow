@@ -19,7 +19,7 @@
 {{- with $versions -}}
   {{- $segs := split (strings.Trim (urls.Parse site.BaseURL).Path "/") "/" -}}
   {{- $lastSeg := index $segs (sub (len $segs) 1) -}}
-  {{- range $versions }}{{ if and (not .latest) (eq (printf "%v" .version) $lastSeg) }}{{ $current = . }}{{ end }}{{ end -}}
+  {{- range $versions }}{{ if eq (printf "%v" .version) $lastSeg }}{{ $current = . }}{{ end }}{{ end -}}
   {{- if $current -}}
     {{- $rootBase = strings.TrimSuffix (printf "%v/" $current.version) $rootBase -}}
   {{- else -}}

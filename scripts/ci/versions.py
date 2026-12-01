@@ -14,7 +14,10 @@ used to carry four inline copies of the same parsing. This script replaces them:
 versions.yaml is a list of entries:
 
   version  id; also the URL sub-path and bucket sub-dir ("4.28")
-  ref      branch or tag an archived version is built from
+  ref      branch or tag an archived version is built from. On the latest
+           entry it is optional: with it, the latest version is also built
+           from that ref at its own sub-path, so links to /<version>/ work
+           before the version is archived. That copy is left out of search.
   latest   true on the one entry deployed to the site root
   hidden   true for a preview: published at its sub-path, but left out of
            every other version's switcher and of the unified search index
@@ -57,6 +60,12 @@ def archived(data):
     return [v for v in data if not v.get("latest") and vid(v)]
 
 
+def subsites(data):
+    """Entries deployed to /<version>/: the archived ones, and the latest one
+    when it has a ref."""
+    return [v for v in data if vid(v) and (not v.get("latest") or str(v.get("ref") or "").strip())]
+
+
 def production_baseurl(config_path):
     with open(config_path, "rb") as f:
         conf = tomllib.load(f)
@@ -95,8 +104,8 @@ def cmd_plan(args):
     else:
         if not args.version:
             sys.exit("plan: --version is required unless --latest")
-        if args.version not in {vid(v) for v in archived(data)}:
-            print(f"warning: {args.version} is not an archived entry of {args.versions}", file=sys.stderr)
+        if args.version not in {vid(v) for v in subsites(data)}:
+            print(f"warning: {args.version} is not a sub-site entry of {args.versions}", file=sys.stderr)
         baseurl = f"{root}{args.version}/"
 
     old = archived(data)
@@ -107,8 +116,10 @@ def cmd_plan(args):
         # The root deploy's --delete must leave every sub-site alone, previews
         # included, or it deletes them. An archived deploy is already scoped to
         # its own prefix.
-        "protect": " ".join(vid(v) for v in old) if args.latest else "",
-        # Previews search their own index only.
+        "protect": " ".join(vid(v) for v in subsites(data)) if args.latest else "",
+        # Previews search their own index only. The latest version's own
+        # sub-site copy is not archived, so it stays out too: the root already
+        # indexes those pages.
         "search_dirs": " ".join(vid(v) for v in old if not v.get("hidden")) if args.latest else "",
         # An archived ref is built with this list instead of its own frozen
         # one, so its switcher lists versions released after it. Previews are
@@ -124,7 +135,7 @@ def cmd_plan(args):
 
 def cmd_matrix(args):
     out = []
-    for v in archived(load(args.versions)):
+    for v in subsites(load(args.versions)):
         ref = str(v.get("ref") or "").strip()
         if not ref or (args.only and vid(v) != args.only):
             continue
@@ -135,7 +146,7 @@ def cmd_matrix(args):
 
 
 def cmd_branch_version(args):
-    ver = next((vid(v) for v in archived(load(args.versions))
+    ver = next((vid(v) for v in subsites(load(args.versions))
                 if str(v.get("ref") or "").strip() == args.branch), "")
     emit({"version": ver}, args.github_output)
 
