@@ -24,7 +24,7 @@
   {{- $lastSeg := index $segs (sub (len $segs) 1) -}}
   {{- $current := false -}}
   {{- range $versions -}}
-    {{- if and (not .latest) (eq (printf "%v" .version) $lastSeg) }}{{ $current = . }}{{ end -}}
+    {{- if eq (printf "%v" .version) $lastSeg }}{{ $current = . }}{{ end -}}
   {{- end -}}
   {{- /* Root base = where the latest version lives. */ -}}
   {{- $rootBase := $curBase -}}

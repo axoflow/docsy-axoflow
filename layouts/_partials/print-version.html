@@ -49,7 +49,7 @@
   {{- $lastSeg := index $segs (sub (len $segs) 1) -}}
   {{- $current := false -}}
   {{- range $versions -}}
-    {{- if and (not .latest) (eq (printf "%v" .version) $lastSeg) }}{{ $current = . }}{{ end -}}
+    {{- if eq (printf "%v" .version) $lastSeg }}{{ $current = . }}{{ end -}}
   {{- end -}}
   {{- if not $current -}}
     {{- range $versions }}{{ if .latest }}{{ $current = . }}{{ end }}{{ end -}}
