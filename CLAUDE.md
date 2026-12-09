@@ -390,6 +390,14 @@ The `.claude/` directory here contains commands and reference docs shared across
 - `.claude/skills/docs-ia/` — information-architecture audit: Diátaxis classification, mixed pages, reader-journey gaps, and sidebar structure (weights, duplicate titles, orphans, dead ends, unused snippets). `scripts/ia_inventory.py` does the deterministic part (front matter, Hugo-style link and include resolution, per-page type signals); the skill decides what to change and hands moves to `/move-page`.
 - `.claude/skills/upstream-sync/` — for a site that mounts an upstream doc set from `upstream/` (AxoSyslog CV, AxoLocker): review the upstream changes since the pinned submodule commit (default: a preview up to upstream `origin/main`), check the local override pages against them, and decide for the rest whether they apply, need an `only-in` block upstream, an override, or a stub. `scripts/upstream_changes.py` reads the `[module]` mounts and sorts the changed files into buckets (overridden, orphaned override, shared snippet/layout, new, changed, deleted); the skill writes the report and edits nothing until approved.
 
+### Agents
+
+- `.claude/agents/review-agent.md` — runs `/review-page` in a fresh context, read-only, on Sonnet. A fresh context reviews what's on the page, not what the conversation meant to write, and several can run in parallel (for example, before a release). It follows `review-page.md` instead of carrying its own checklist, so the two can't drift.
+
+There is deliberately no writer agent: writing depends on the conversation's context (decisions, product facts, corrections), which a subagent gets only through its brief.
+
+`scripts/setup-claude.sh` links the shared commands, docs, skills, and agents into a project. It skips a skill that the project has as a real directory, so remove a local copy before re-running it.
+
 ### Commands
 
 - `.claude/commands/sync-chrome.md` — run the four chrome checkers and update the data files that drifted
