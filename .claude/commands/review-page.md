@@ -180,6 +180,44 @@ Then check for:
     - **Answer not first**: a long introduction or marketing text before the
       first useful content.
 
+14. **`only-in` blocks that break the layout.** Check the page and every
+    snippet it includes (`include-headless`, `readfile`). Hugo doesn't indent
+    the output of a shortcode nested in `{{% only-in %}}`, so the rendered text
+    is the same but the structure isn't. Flag:
+
+    - **A block shortcode inside `{{% only-in %}}`** (`alert`, `warning`,
+      `include-headless`, `tabpane`) in a list item, or inside an `only-in`
+      block that contains a list. The shortcode's HTML ends the list early: the
+      rest of the item drops out of the list, the numbering restarts, and an
+      indented paragraph after it renders as a code block. Fix: end the
+      `{{% only-in %}}` block before the shortcode, and wrap the shortcode in
+      `{{< only-in "…" >}}{{% alert … %}}…{{% /alert %}}{{< /only-in >}}`
+      (angle brackets: its output isn't parsed as Markdown again, and the
+      alert renders its own body).
+    - **An inline `only-in` inside another shortcode** (an `alert`, or another
+      `only-in` block). It loses its leading space ("a sourceand as a
+      destination"), or its text becomes a separate paragraph. Fix: drop an
+      inner `only-in` that the outer block already covers, or rewrite the
+      sentence as complete alternatives, one `only-in` per product, with no
+      space at the start of a block.
+
+    To confirm, build the site with and without the `only-in` tags and
+    compare the structure. The work directory must be writable, for example
+    `$TMPDIR/only-in`. Run each `hugo` command bare from the repo root, as its
+    own call:
+
+    ```
+    python3 themes/docsy-axoflow/scripts/check_only_in_layout.py prepare <work-dir>
+    hugo --contentDir <work-dir>/content-actual -d <work-dir>/public-actual --logLevel error
+    hugo --contentDir <work-dir>/content-expected -d <work-dir>/public-expected --logLevel error
+    python3 themes/docsy-axoflow/scripts/check_only_in_layout.py diff <work-dir> <page-path>
+    ```
+
+    `<page-path>` is the URL path of the page, for example
+    `data-management/processing`. Every difference the script reports is a
+    layout break in the Axoflow doc set. For the AxoLocker doc set, use
+    `prepare --product AxoLocker` and build with the AxoLocker configuration.
+
 Return a prioritized list of issues with the line numbers and suggested fixes.
 Do not make changes until I confirm.
 
