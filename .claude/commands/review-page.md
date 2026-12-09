@@ -194,8 +194,30 @@ Then check for:
     page with numbered steps), run the `check-prerequisites` skill and
     include its table of Late and Missing items. Skip it on concept and
     reference pages.
+15. **Verification and recovery**
+    - Every procedure ends with a way to confirm that it worked: what the
+      reader sees in the UI, a command and its expected output, or data
+      arriving at the destination. Flag a procedure that ends at the last
+      action, and suggest a check based on what the page already shows.
+      Don't invent output: mark it `[writer to confirm]`.
+    - A troubleshooting page (or section) follows symptom → cause → fix →
+      verify, and says what to do if the fix doesn't help: what to collect,
+      what to check next, or where to get support. Flag a fix without a
+      verification step, and a page that starts with background instead of
+      the symptom the reader recognizes.
 
-Return a prioritized list of issues with the line numbers and suggested fixes.
+Return the issues ordered by severity, with the line numbers and suggested
+fixes. Label each one:
+
+- **Blocker**: misleads the reader, makes a procedure fail, or breaks the
+  build or a link. Includes wrong facts, and Blocks items from
+  `check-prerequisites`.
+- **Major**: the page works but slows the reader down: structure, missing
+  verification, agent-readiness problems, a weak title.
+- **Minor**: a local clarity or consistency problem, including most Vale
+  findings.
+- **Nit**: wording or formatting polish.
+
 Do not make changes until I confirm.
 
 When referring to a specific line in a finding, format the reference as
