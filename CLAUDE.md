@@ -394,6 +394,8 @@ The `.claude/` directory here contains commands and reference docs shared across
 
 - `.claude/agents/review-agent.md` — runs `/review-page` in a fresh context, read-only, on Sonnet. A fresh context reviews what's on the page, not what the conversation meant to write, and several can run in parallel (for example, before a release). It follows `review-page.md` instead of carrying its own checklist, so the two can't drift.
 
+- `.claude/agents/visual-storyteller.md` — draws documentation figures (architecture, data flow, process) as hand-written SVG in the Axoflow palette and font, with `role="img"`, a `<title>` and `<desc>`, alt text, and the text description the page needs after the figure. Adapted from agency-agents' Visual Storyteller (MIT), with the marketing and social-media parts replaced by documentation-figure rules.
+
 There is deliberately no writer agent: writing depends on the conversation's context (decisions, product facts, corrections), which a subagent gets only through its brief.
 
 `scripts/setup-claude.sh` links the shared commands, docs, skills, and agents into a project. It skips a skill that the project has as a real directory, so remove a local copy before re-running it.

@@ -20,7 +20,7 @@ mkdir -p "$CLAUDE_DIR/commands" "$CLAUDE_DIR/docs" "$CLAUDE_DIR/skills" "$CLAUDE
 COMMANDS=(move-page review-page new-page sync-chrome)
 DOCS=(style-guide shortcodes frontmatter new-section)
 SKILLS=(check-prerequisites chrome-parity docs-ia upstream-sync)
-AGENTS=(review-agent)
+AGENTS=(review-agent visual-storyteller)
 
 for cmd in "${COMMANDS[@]}"; do
     target="../../$SUBMODULE/.claude/commands/$cmd.md"
