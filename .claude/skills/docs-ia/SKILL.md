@@ -126,6 +126,12 @@ Look at the section as a reader would, not as a list of files:
 - **Findability.** Sidebar labels: do they say what the page is for? Are
   siblings in a sensible order (weights)? Are two pages competing for the
   same query (duplicate titles, overlapping content)?
+- **One answer per fact.** Is a fact (a limit, a default, a procedure, a
+  requirement) explained on more than one page? Copies drift: search engines
+  and agents then find two answers, and one of them is wrong. Name the page
+  that should own the fact, and suggest a link, or a snippet in
+  `content/headless/` if the text has to appear in both places. Flag copies
+  that already contradict each other.
 - **Connections.** Do how-tos link to the reference they use, and does the
   reference link back to a how-to? Are there dead ends?
 - **Hand-maintained lists.** A landing page or snippet that lists the

@@ -13,8 +13,9 @@ Then check for:
 3. **Style guide compliance** — read .claude/docs/style-guide.md first
 4. **Front matter** — title, weight, description present and correct. Flag a
    missing `description`: `llms.txt` lists it as the page summary, and agents
-   use it to decide which page to fetch. Suggest one sentence (under 160
-   characters) that says what the page covers, not "This page describes…".
+   use it to decide which page to fetch. Also flag a `description` under 50
+   characters, which is too short to say what the page covers. Suggest one
+   sentence (50–160 characters) that says what the page covers, not "This page describes…".
    If several doc sets publish the page (for example, AxoLocker mounts the
    Axoflow Platform docs, and the page has no override in the AxoLocker
    repo), flag a `title` or `description` that names one product, or a
@@ -157,6 +158,9 @@ Then check for:
     - **Code separated from its introduction**: a code block whose introducing
       sentence is in a different section. A long sample that should be split
       into steps, each with a specific heading and a complete snippet.
+    - **Empty sections**: a heading followed directly by another heading,
+      which gives the chunker an empty chunk. Add an introductory sentence
+      that says what the subsections cover.
     - **Headings that don't make sense out of context**: generic headings like
       "Example", "Options", "Step 1", or "Overview". Also headings that repeat
       on the same page. Suggest a specific heading that names the object, for
@@ -166,6 +170,12 @@ Then check for:
       section. Also a section that starts with "This setting…" or "It…"
       instead of naming its subject. Suggest naming the object or linking to
       the section.
+    - **Link text that doesn't name the target**: "here", "click here",
+      "this page", "more". Agents and screen readers see the link text
+      alone. Suggest the title of the target page or a phrase that names it.
+    - **Empty table cells**: an agent reads a table row by row, and an empty
+      cell has no meaning out of context. Suggest "None", "Not supported",
+      or the default value, whichever is true.
     - **Content only in images or screenshots**: a UI step that has only a
       screenshot, a command or configuration shown as an image, or a diagram
       without alt text. A diagram also needs a description in the text around
@@ -179,6 +189,11 @@ Then check for:
       or a code block, so agents can match it.
     - **Answer not first**: a long introduction or marketing text before the
       first useful content.
+
+14. **Prerequisites** — on a how-to, tutorial, or getting-started page (a
+    page with numbered steps), run the `check-prerequisites` skill and
+    include its table of Late and Missing items. Skip it on concept and
+    reference pages.
 
 Return a prioritized list of issues with the line numbers and suggested fixes.
 Do not make changes until I confirm.
