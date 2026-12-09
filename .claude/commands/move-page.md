@@ -30,9 +30,26 @@ The script lists any term it repointed:
 
 A `full_link` with a `#fragment` keeps the fragment, which is worth a look: the heading it names has to still exist on the moved page, and nothing checks that at move time. The build does check it afterwards, at the `errorLevel` the site sets in `params.render_hooks.link`.
 
+If the project has `scripts/ui-terms/move_pages_toml.py`, also update the UI
+mapping of the screenshot and UI label checks (`/check-ui-terms`,
+`/review-screenshots`), with the same two paths:
+
+```
+scripts/ui-terms/move_pages_toml.py <source> <destination>
+```
+
+`scripts/ui-terms/pages.toml` lists pages by their file path
+(`[pages."content/.../_index.md"]`), so a moved page loses its mapping, and the
+checks report it as unmapped. The script renames the keys of the moved page, or
+of every page under a moved directory, and prints each rename. It also lists
+any entry whose page doesn't exist; fix or remove those by hand. Pages without
+an entry need nothing: the checks find them through the UI routes and the
+`aliases` that the move adds. Projects without the script skip this step.
+
 After the move, verify the build:
 ```
 hugo --minify
 ```
 
-Report any build errors before considering the move complete.
+Report any build errors before considering the move complete, and the
+`pages.toml` renames, if there were any.

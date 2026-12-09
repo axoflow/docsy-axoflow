@@ -199,6 +199,33 @@ The render hook only touches plain markdown `![]()` syntax. If you need somethin
 
 In all other cases, write plain `![alt](src)` and let the hook do its job.
 
+## Writing for search engines and agents
+
+Search engines and agents find and quote a page by its title, its headings,
+and single sections cut out of it. Write so that a section is still correct
+when it's read alone:
+
+- Keep a condition, an exception, or a limitation next to the claim it
+  qualifies, not in a note at the end of the page.
+- Say when behavior differs by version, platform, deployment (on-premises or
+  cloud), or role.
+- Keep warnings about data loss, security, and compatibility in the step that
+  needs them.
+- Explain each fact on one page, and link to it from the others.
+
+Improve the page for readers; don't write for an algorithm. When you suggest
+an SEO or agent-readiness fix, don't:
+
+- repeat keywords or synonyms to match search phrases;
+- add an FAQ, question headings, a summary, or a glossary by default;
+- break clear prose into fragments to make it look "extractable";
+- claim that a search engine, model, or crawler prefers a format, unless a
+  published spec says so;
+- trade accuracy, nuance, or this style guide for presumed visibility.
+
+Adapted from GitBook's `seo-aeo-documentation` skill
+(<https://github.com/GitbookIO/docs-skills>, MIT).
+
 ## Versioning notes
 
 - When documenting a feature introduced in a specific AxoSyslog version, add the following at the top of the relevant section: "Available in {{% param "product.name" %}} <version-number> and later."

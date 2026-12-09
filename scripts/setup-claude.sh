@@ -15,11 +15,12 @@ if [ ! -d "$SUBMODULE/.claude" ]; then
     exit 1
 fi
 
-mkdir -p "$CLAUDE_DIR/commands" "$CLAUDE_DIR/docs" "$CLAUDE_DIR/skills"
+mkdir -p "$CLAUDE_DIR/commands" "$CLAUDE_DIR/docs" "$CLAUDE_DIR/skills" "$CLAUDE_DIR/agents"
 
 COMMANDS=(move-page review-page new-page sync-chrome)
 DOCS=(style-guide shortcodes frontmatter new-section)
-SKILLS=(chrome-parity docs-ia upstream-sync)
+SKILLS=(check-prerequisites chrome-parity docs-ia upstream-sync)
+AGENTS=(review-agent visual-storyteller)
 
 for cmd in "${COMMANDS[@]}"; do
     target="../../$SUBMODULE/.claude/commands/$cmd.md"
@@ -40,7 +41,18 @@ done
 for skill in "${SKILLS[@]}"; do
     target="../../$SUBMODULE/.claude/skills/$skill"
     link="$CLAUDE_DIR/skills/$skill"
+    if [ -d "$link" ] && [ ! -L "$link" ]; then
+        echo "  skipped $link: a directory, not a link. Remove it and re-run to link the shared skill."
+        continue
+    fi
     ln -sfn "$target" "$link"
+    echo "  linked $link"
+done
+
+for agent in "${AGENTS[@]}"; do
+    target="../../$SUBMODULE/.claude/agents/$agent.md"
+    link="$CLAUDE_DIR/agents/$agent.md"
+    ln -sf "$target" "$link"
     echo "  linked $link"
 done
 
